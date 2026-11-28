@@ -1,0 +1,8 @@
+# depslib dependency file v1.0
+1794567095 source:/home/kittytac/Projects/M4X/main.cpp
+	<iostream>
+	<cmath>
+	"libktsys.h"
+	"raylib.h"
+	"raymath.h"
+
