@@ -12,8 +12,8 @@
 ╔╦╗╔═╗╔╦╗╔═╗
  ║ ║ ║ ║║║ ║
  ╩ ╚═╝═╩╝╚═╝
-    1. FIGURE OUT BETTER SCALING OF SIZE - REAL SIZE OF GALAXIES IS UNTENABLE! (maybe tie the dimensions to GalaxySize while we're at it)
-    2. Start making galaxy gen, integrating raylib while we're at it.
+    1. Start making galaxy gen, integrating raylib while we're at it.
+    2. Figure out a better way to do todos?
 ----------------------------------------------------
 ╔═╗┬ ┬┌─┐┌┐┌┌─┐┌─┐┬  ┌─┐┌─┐
 ║  ├─┤├─┤││││ ┬├┤ │  │ ││ ┬
