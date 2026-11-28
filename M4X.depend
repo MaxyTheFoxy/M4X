@@ -1,8 +1,15 @@
 # depslib dependency file v1.0
-1794567095 source:/home/kittytac/Projects/M4X/main.cpp
+1795880368 source:/home/kittytac/Projects/M4X/main.cpp
 	<iostream>
 	<cmath>
+	<chrono>
+	<vector>
 	"libktsys.h"
+	"Game.h"
 	"raylib.h"
 	"raymath.h"
+
+1795872667 source:/home/kittytac/Projects/M4X/Game.cpp
+
+1795881882 /home/kittytac/Projects/M4X/Game.h
 

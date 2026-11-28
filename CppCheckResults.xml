@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<results version="2">
+    <cppcheck version="2.22.0" />
+    <errors>
+        <error id="unusedStructMember" severity="style" msg="class member &apos;Tile::layer&apos; is never used." verbose="class member &apos;Tile::layer&apos; is never used." cwe="563" hash="1896792498495449193" file0="Game.h">
+            <location file="Game.h" line="164" column="11" />
+            <symbol>Tile::layer</symbol>
+        </error>
+        <error id="unusedStructMember" severity="style" msg="class member &apos;CelestialBody::tiles&apos; is never used." verbose="class member &apos;CelestialBody::tiles&apos; is never used." cwe="563" hash="1020113258192794833" file0="Game.h">
+            <location file="Game.h" line="172" column="23" />
+            <symbol>CelestialBody::tiles</symbol>
+        </error>
+        <error id="unusedStructMember" severity="style" msg="class member &apos;StarSystem::bodies&apos; is never used." verbose="class member &apos;StarSystem::bodies&apos; is never used." cwe="563" hash="2718057789655812096" file0="Game.h">
+            <location file="Game.h" line="179" column="32" />
+            <symbol>StarSystem::bodies</symbol>
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;libktsys.h&quot; not found.' verbose='Include file: &quot;libktsys.h&quot; not found.'>
+            <location file="main.cpp" line="34" column="2" />
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;raylib.h&quot; not found.' verbose='Include file: &quot;raylib.h&quot; not found.'>
+            <location file="main.cpp" line="36" column="2" />
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;raymath.h&quot; not found.' verbose='Include file: &quot;raymath.h&quot; not found.'>
+            <location file="main.cpp" line="37" column="2" />
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;get&apos; is never used." verbose="The function &apos;get&apos; is never used." cwe="561" hash="5911976713228817270">
+            <location file="../lib/libktsys.h" line="70" column="10" />
+            <symbol>get</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;getRandom&apos; is never used." verbose="The function &apos;getRandom&apos; is never used." cwe="561" hash="16438710507941187059">
+            <location file="../lib/libktsys.h" line="110" column="10" />
+            <symbol>getRandom</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;factorial&apos; is never used." verbose="The function &apos;factorial&apos; is never used." cwe="561" hash="11020365120916885767">
+            <location file="../lib/libktsys.h" line="128" column="13" />
+            <symbol>factorial</symbol>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers: 176/189 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 176/189 (use --checkers-report=&lt;filename&gt; to see details)" />
+    </errors>
+</results>
