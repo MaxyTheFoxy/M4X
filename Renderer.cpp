@@ -31,7 +31,7 @@ void Renderer::Initialize()
     camera.position = {galaxy.m_width * RENDER_SCALE * 0.1, galaxy.m_height * RENDER_SCALE * 0.1, galaxy.m_depth * RENDER_SCALE * 0.1};
     camera.target = {0.0f, 0.0f, 0.0f};
     camera.up = {0.0f, 1.0f, 0.0f};
-    camera.fovy = 45.0f;
+    camera.fovy = 60.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
     std::cout << "\n\nRenderer initialized\n";
@@ -74,7 +74,7 @@ void Renderer::Draw()
     ( float ) ( galaxy.m_depth * RENDER_SCALE ),
     RED
     );
-    DrawGrid ( 10.0, ( galaxy.m_width * RENDER_SCALE * 0.1 ) ); // central plane
+    // DrawGrid ( 10.0, ( galaxy.m_width * RENDER_SCALE * 0.1 ) ); // central plane
 
     // render helper circle (hc)
     const float hcDistance = 10.0f;
@@ -117,34 +117,46 @@ void Renderer::Draw()
 
     for ( const StarSystem& system : galaxy.starSystems )
         {
-            DrawBillboardPro ( // so they billboard vertically too
-                camera,
-                starCircleTexture,
-                source,
+
+            Vector3 starPosition =
             {
                 system.posx * RENDER_SCALE,
                 system.posy * RENDER_SCALE,
                 system.posz * RENDER_SCALE
-            },
-            cameraUp,
+            };
+
+            float distance = Vector3Distance ( camera.position, starPosition );
+
+            float falloff = 8.0f;
+            float opacity = 1.0f / ( // inverse square based falloff
+                                1.0f + ( distance * distance ) / ( falloff * falloff )
+                            );
+            opacity = Clamp ( opacity, 0.08f, 1.0f ); // prevent stars from disappearing completely
+
+            DrawBillboardPro ( // so they billboard vertically too
+                camera,
+                starCircleTexture,
+                source,
+                starPosition,
+                cameraUp,
             {0.02f, 0.02f},
             {0.0f, 0.0f},
             0.0f,
-            YELLOW
+            Fade ( YELLOW, opacity )
             );
         }
 
     EndMode3D();
-
-    DrawTextEx (
-        fixedsysFont,
-        "Galaxy preview",
-    {100, 50},
-    32,
-    2,
-    RAYWHITE
-    );
-
+    /*
+        DrawTextEx (
+            fixedsysFont,
+            "Galaxy preview",
+        {100, 50},
+        32,
+        2,
+        RAYWHITE
+        );
+    */
     EndDrawing();
 }
 
