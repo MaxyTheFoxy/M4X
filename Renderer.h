@@ -18,6 +18,8 @@ private:
     const Galaxy& galaxy;
     Font fixedsysFont;
     Camera3D camera;
+    Image starCircleImg;
+    Texture2D starCircleTexture;
 };
 
 #endif // RENDERER_H_INCLUDED

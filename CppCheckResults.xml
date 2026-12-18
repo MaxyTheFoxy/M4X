@@ -1,40 +1,165 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <results version="2">
-    <cppcheck version="2.22.0" />
+    <cppcheck version="2.18.0" />
     <errors>
-        <error id="unusedStructMember" severity="style" msg="class member &apos;Tile::layer&apos; is never used." verbose="class member &apos;Tile::layer&apos; is never used." cwe="563" hash="1896792498495449193" file0="Game.h">
-            <location file="Game.h" line="164" column="11" />
-            <symbol>Tile::layer</symbol>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="37" column="0" />
         </error>
-        <error id="unusedStructMember" severity="style" msg="class member &apos;CelestialBody::tiles&apos; is never used." verbose="class member &apos;CelestialBody::tiles&apos; is never used." cwe="563" hash="1020113258192794833" file0="Game.h">
-            <location file="Game.h" line="172" column="23" />
-            <symbol>CelestialBody::tiles</symbol>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;cmath&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;cmath&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="38" column="0" />
         </error>
-        <error id="unusedStructMember" severity="style" msg="class member &apos;StarSystem::bodies&apos; is never used." verbose="class member &apos;StarSystem::bodies&apos; is never used." cwe="563" hash="2718057789655812096" file0="Game.h">
-            <location file="Game.h" line="179" column="32" />
-            <symbol>StarSystem::bodies</symbol>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;chrono&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;chrono&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="39" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;vector&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;vector&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="40" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;algorithm&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;algorithm&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="41" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;stdlib.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;stdlib.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="42" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;math.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;math.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="43" column="0" />
         </error>
         <error id="missingInclude" severity="information" msg='Include file: &quot;libktsys.h&quot; not found.' verbose='Include file: &quot;libktsys.h&quot; not found.'>
-            <location file="main.cpp" line="34" column="2" />
+            <location file="main.cpp" line="46" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;array&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;array&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Utilities.h" line="3" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;chrono&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;chrono&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Utilities.h" line="4" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;unordered_map&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;unordered_map&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Utilities.h" line="5" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;variant&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;variant&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Utilities.h" line="6" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;string&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;string&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Utilities.h" line="7" column="0" />
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;libktsys.h&quot; not found.' verbose='Include file: &quot;libktsys.h&quot; not found.'>
+            <location file="Game.h" line="4" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;FastNoise/FastNoise.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;FastNoise/FastNoise.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Game.h" line="5" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Game.h" line="6" column="0" />
         </error>
         <error id="missingInclude" severity="information" msg='Include file: &quot;raylib.h&quot; not found.' verbose='Include file: &quot;raylib.h&quot; not found.'>
-            <location file="main.cpp" line="36" column="2" />
+            <location file="Renderer.h" line="3" column="0" />
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;raylib.h&quot; not found.' verbose='Include file: &quot;raylib.h&quot; not found.'>
+            <location file="main.cpp" line="52" column="0" />
         </error>
         <error id="missingInclude" severity="information" msg='Include file: &quot;raymath.h&quot; not found.' verbose='Include file: &quot;raymath.h&quot; not found.'>
-            <location file="main.cpp" line="37" column="2" />
+            <location file="main.cpp" line="53" column="0" />
         </error>
-        <error id="unusedFunction" severity="style" msg="The function &apos;get&apos; is never used." verbose="The function &apos;get&apos; is never used." cwe="561" hash="5911976713228817270">
-            <location file="../lib/libktsys.h" line="70" column="10" />
-            <symbol>get</symbol>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;rlgl.h&quot; not found.' verbose='Include file: &quot;rlgl.h&quot; not found.'>
+            <location file="main.cpp" line="54" column="0" />
         </error>
-        <error id="unusedFunction" severity="style" msg="The function &apos;getRandom&apos; is never used." verbose="The function &apos;getRandom&apos; is never used." cwe="561" hash="16438710507941187059">
-            <location file="../lib/libktsys.h" line="110" column="10" />
-            <symbol>getRandom</symbol>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;FastNoise/FastNoise.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;FastNoise/FastNoise.h&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="main.cpp" line="55" column="0" />
         </error>
-        <error id="unusedFunction" severity="style" msg="The function &apos;factorial&apos; is never used." verbose="The function &apos;factorial&apos; is never used." cwe="561" hash="11020365120916885767">
-            <location file="../lib/libktsys.h" line="128" column="13" />
-            <symbol>factorial</symbol>
+        <error id="unusedPrivateFunction" severity="style" msg="Unused private function: &apos;KeplerianOrbit::getOrbitalPeriod&apos;" verbose="Unused private function: &apos;KeplerianOrbit::getOrbitalPeriod&apos;" cwe="398" file0="main.cpp">
+            <location file="Game.h" line="176" column="12" />
+            <location file="Game.h" line="176" column="12" />
+            <symbol>KeplerianOrbit::getOrbitalPeriod</symbol>
         </error>
-        <error id="checkersReport" severity="information" msg="Active checkers: 176/189 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 176/189 (use --checkers-report=&lt;filename&gt; to see details)" />
+        <error id="unusedPrivateFunction" severity="style" msg="Unused private function: &apos;KeplerianOrbit::getMeanMotion&apos;" verbose="Unused private function: &apos;KeplerianOrbit::getMeanMotion&apos;" cwe="398" file0="main.cpp">
+            <location file="Game.h" line="186" column="12" />
+            <location file="Game.h" line="186" column="12" />
+            <symbol>KeplerianOrbit::getMeanMotion</symbol>
+        </error>
+        <error id="noExplicitConstructor" severity="style" msg="Class &apos;Renderer&apos; has a constructor with 1 argument that is not explicit." verbose='Class &apos;Renderer&apos; has a constructor with 1 argument that is not explicit. Such, so called &quot;Converting constructors&quot;, should in general be explicit for type safety reasons as that prevents unintended implicit conversions.' cwe="398" file0="main.cpp">
+            <location file="Renderer.h" line="9" column="5" />
+            <symbol>Renderer</symbol>
+        </error>
+        <error id="unreadVariable" severity="style" msg="Variable &apos;dt&apos; is assigned a value that is never used." verbose="Variable &apos;dt&apos; is assigned a value that is never used." cwe="563" file0="main.cpp">
+            <location file="main.cpp" line="137" column="22" />
+            <symbol>dt</symbol>
+        </error>
+        <error id="unreadVariable" severity="style" msg="Variable &apos;dt&apos; is assigned a value that is never used." verbose="Variable &apos;dt&apos; is assigned a value that is never used." cwe="563" file0="main.cpp">
+            <location file="main.cpp" line="137" column="19" />
+            <symbol>dt</symbol>
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;raylib.h&quot; not found.' verbose='Include file: &quot;raylib.h&quot; not found.'>
+            <location file="Renderer.cpp" line="3" column="0" />
+        </error>
+        <error id="missingInclude" severity="information" msg='Include file: &quot;rlgl.h&quot; not found.' verbose='Include file: &quot;rlgl.h&quot; not found.'>
+            <location file="Renderer.cpp" line="6" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="Renderer.cpp" line="7" column="0" />
+        </error>
+        <error id="syntaxError" severity="error" msg="Code &apos;std::chrono&apos; is invalid C code." verbose="Code &apos;std::chrono&apos; is invalid C code.: Use --std, -x or --language to enforce C++. Or --cpp-header-probe to identify C++ headers via the Emacs marker." file0="Renderer.h">
+            <location file="Utilities.h" line="150" column="5" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;iostream&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="11" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;string&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;string&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="12" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;string_view&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;string_view&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="13" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;random&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;random&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="14" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;limits&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;limits&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="15" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;cstdlib&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;cstdlib&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="16" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;type_traits&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;type_traits&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="17" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;numeric&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;numeric&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="18" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;vector&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;vector&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="19" column="0" />
+        </error>
+        <error id="missingIncludeSystem" severity="information" msg="Include file: &lt;boost/multiprecision/cpp_int.hpp&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results." verbose="Include file: &lt;boost/multiprecision/cpp_int.hpp&gt; not found. Please note: Cppcheck does not need standard library headers to get proper results.">
+            <location file="../lib/libktsys.h" line="20" column="0" />
+        </error>
+        <error id="syntaxError" severity="error" msg="Code &apos;namespacekt{&apos; is invalid C code." verbose="Code &apos;namespacekt{&apos; is invalid C code.: Use --std, -x or --language to enforce C++. Or --cpp-header-probe to identify C++ headers via the Emacs marker." file0="../lib/libktsys.h">
+            <location file="../lib/libktsys.h" line="24" column="1" />
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;widthLY&apos; is never used." verbose="The function &apos;widthLY&apos; is never used." cwe="561">
+            <location file="Game.h" line="98" column="12" />
+            <symbol>widthLY</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;depthLY&apos; is never used." verbose="The function &apos;depthLY&apos; is never used." cwe="561">
+            <location file="Game.h" line="103" column="12" />
+            <symbol>depthLY</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;heightLY&apos; is never used." verbose="The function &apos;heightLY&apos; is never used." cwe="561">
+            <location file="Game.h" line="108" column="12" />
+            <symbol>heightLY</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;getOrbitalPeriod&apos; is never used." verbose="The function &apos;getOrbitalPeriod&apos; is never used." cwe="561">
+            <location file="Game.h" line="176" column="12" />
+            <symbol>getOrbitalPeriod</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;getMeanMotion&apos; is never used." verbose="The function &apos;getMeanMotion&apos; is never used." cwe="561">
+            <location file="Game.h" line="186" column="12" />
+            <symbol>getMeanMotion</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;Clear&apos; is never used." verbose="The function &apos;Clear&apos; is never used." cwe="561">
+            <location file="Renderer.cpp" line="33" column="16" />
+            <symbol>Clear</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;Present&apos; is never used." verbose="The function &apos;Present&apos; is never used." cwe="561">
+            <location file="Renderer.cpp" line="79" column="16" />
+            <symbol>Present</symbol>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers: There was critical errors (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: There was critical errors (use --checkers-report=&lt;filename&gt; to see details)" />
     </errors>
 </results>

@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1797603816 source:/home/kittytac/Projects/M4X/main.cpp
+1797609489 source:/home/kittytac/Projects/M4X/main.cpp
 	<iostream>
 	<cmath>
 	<chrono>
@@ -32,13 +32,14 @@
 
 1797011801 /home/deck/projects/M4X/Renderer.h
 
-1797603626 source:/home/kittytac/Projects/M4X/Renderer.cpp
+1797613151 source:/home/kittytac/Projects/M4X/Renderer.cpp
 	"Renderer.h"
 	"raylib.h"
+	"raymath.h"
 	"rlgl.h"
 	<iostream>
 
-1797599746 /home/kittytac/Projects/M4X/Renderer.h
+1797609434 /home/kittytac/Projects/M4X/Renderer.h
 	"raylib.h"
 	"Game.h"
 

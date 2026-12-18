@@ -12,7 +12,7 @@
 ╔╦╗╔═╗╔╦╗╔═╗
  ║ ║ ║ ║║║ ║
  ╩ ╚═╝═╩╝╚═╝
-    1. RENDERER
+    1. make galaxy types actually matter
     2. Figure out a better way to do todos?
 ----------------------------------------------------
 ╔═╗┬ ┬┌─┐┌┐┌┌─┐┌─┐┬  ┌─┐┌─┐
@@ -118,7 +118,7 @@ int main()
     std::cout << banner << currentVersion << '\n';
 
     // init
-    Galaxy testgal{setupGalaxy ( GS_SMALL, GT_DISK, 67 ) };
+    Galaxy testgal{setupGalaxy ( GS_MEDIUM, GT_DISK, 67 ) };
 
     testgal.printGalaxyStats();
     testgal.generateStars();
