@@ -12,7 +12,7 @@
 ╔╦╗╔═╗╔╦╗╔═╗
  ║ ║ ║ ║║║ ║
  ╩ ╚═╝═╩╝╚═╝
-    1. Start making galaxy gen, integrating raylib while we're at it.
+    1. RENDERER
     2. Figure out a better way to do todos?
 ----------------------------------------------------
 ╔═╗┬ ┬┌─┐┌┐┌┌─┐┌─┐┬  ┌─┐┌─┐
@@ -21,20 +21,38 @@
     - 260926: created this file with some dummy code
     - 131126: returned to the file, added our library, changed dummy code
     - 281126: v0.0.1 ! did some groundwork: made class Galaxy, class StarSystem. added calculation of approx amount of stars in a given galaxy
+    - 101226: worked more on galaxy generator, added perlin noise etc
+    - 121226: reorganized slightly
+    - 141226: made a window with dummy text, did some work on resource framework
+    - 181226: the galaxy renderer is now semi-usable! still have placeholder stuff
+
 ----------------------------------------------------
+
+    I do not use AI for coding (or other assets for that matter). Large chunks of uncommented code are usually example code I pilfered from elsewhere and modified for my purposes.
 
 (c) Team Nogindra, all rights reserved, 2026
 */
 
-
+// std
 #include <iostream>
 #include <cmath>
 #include <chrono>
 #include <vector>
+#include <algorithm>
+#include <stdlib.h>             // Required for: rand()
+#include <math.h>               // Required for: cosf(), sinf()
+
+// my
 #include "libktsys.h" // kt::
-#include "Game.h" // all classes live here
+#include "Game.h"
+#include "Renderer.h"
+#include "Utilities.h"
+
+// 3th party
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
+#include <FastNoise/FastNoise.h>
 
 Galaxy setupGalaxy ( GalaxySize gal_size, GalaxyType gal_type, int seed )
 {
@@ -79,6 +97,7 @@ Galaxy setupGalaxy ( GalaxySize gal_size, GalaxyType gal_type, int seed )
         case GT_IMAGE:
             gal_dim.h *= 0.1;
             break; // these are flat
+
         case GT_ELLIPTICAL:
         case GT_IRREGULAR:
         case GT_UNIFORM_CUBE:
@@ -95,11 +114,33 @@ Galaxy setupGalaxy ( GalaxySize gal_size, GalaxyType gal_type, int seed )
 
 int main()
 {
-    std::cout << banner << currentVersion << '\n'; // welcome message
 
-    Galaxy testgal {setupGalaxy(GS_HUGE, GT_DISK, 67)};
+    std::cout << banner << currentVersion << '\n';
+
+    // init
+    Galaxy testgal{setupGalaxy ( GS_SMALL, GT_DISK, 67 ) };
 
     testgal.printGalaxyStats();
+    testgal.generateStars();
+    Renderer renderer(testgal);
 
+    renderer.Initialize();
+
+    // /
+    //GAME LOOP!
+    //
+
+    while ( !WindowShouldClose() )
+        {
+            // UPDATE
+            // Game logic, input, movement
+            float dt = GetFrameTime();
+
+            // DRAW
+            renderer.Draw();
+
+        }
+
+    renderer.Shutdown();
     return 0;
 }

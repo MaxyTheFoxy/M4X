@@ -1,133 +1,11 @@
 #ifndef M4XGAME_H
 #define M4XGAME_H
+#include "Utilities.h"
+#include "libktsys.h"
+#include <FastNoise/FastNoise.h>
+#include <iostream>
 
-/////////////////////////
-//ENUMS AND GLOBAL VARS// awawawawawa
-/////////////////////////
 
-const static std::string banner { "███╗   ███╗██╗  ██╗██╗  ██╗\n████╗ ████║██║  ██║╚██╗██╔╝\n██╔████╔██║███████║ ╚███╔╝ \n██║╚██╔╝██║╚════██║ ██╔██╗ \n██║ ╚═╝ ██║     ██║██╔╝ ██╗\n╚═╝     ╚═╝     ╚═╝╚═╝  ╚═╝\n"
-};
-
-const static std::string currentVersion { "M4X 0.0.1 (Pre-Alpha)" };
-
-const double STARS_PER_LY3 = 0.004; // rough value, should not be used for anything but estimates
-static const double KM_IN_LY = 9.461e12f; // 1 light-year (ly) = 9.461 trillion kilometres (km).
-
-enum GalaxyType
-{
-    GT_ELLIPTICAL,
-    GT_SPIRAL2, // 2 arms
-    GT_SPIRAL2B, // barred
-    GT_SPIRAL4,
-    GT_SPIRAL4B,
-    GT_DISK,
-    GT_IRREGULAR,
-    GT_UNIFORM_SPHERE,
-    GT_UNIFORM_CUBE,
-    GT_2CLUSTERS,
-    GT_ONESYSTEM,
-    GT_IMAGE,
-};
-
-enum GalaxySize
-{
-    GS_TINY,  		// 50 ly to a side (4.7304e14 km)
-    GS_SMALL,	    // 200 ly to a side (1.89216e15 km)
-    GS_MEDIUM,		// 800 ly to a side (7.56864e15 km)
-    GS_LARGE,  	 	// 3,200 ly to a side (3.027456e16 km)
-    GS_HUGE,   	    // 12,800 ly to a side (1.2109824e17 km)
-    GS_ONESYSTEM,   // 2 ly to a side (1.89216e13 km)... with one star in the middle
-};
-
-const char* GalaxyTypeToString ( GalaxyType type )
-{
-    switch ( type )
-        {
-        case GT_ELLIPTICAL:
-            return "Elliptical";
-
-        case GT_SPIRAL2:
-            return "Spiral (2 arms)";
-
-        case GT_SPIRAL2B:
-            return "Barred Spiral (2 arms)";
-
-        case GT_SPIRAL4:
-            return "Spiral (4 arms)";
-
-        case GT_SPIRAL4B:
-            return "Barred Spiral (4 arms)";
-
-        case GT_DISK:
-            return "Disk";
-
-        case GT_IRREGULAR:
-            return "Irregular";
-
-        case GT_UNIFORM_SPHERE:
-            return "Uniform Sphere";
-
-        case GT_UNIFORM_CUBE:
-            return "Uniform Cube";
-
-        case GT_2CLUSTERS:
-            return "Two Clusters";
-
-        case GT_ONESYSTEM:
-            return "One Star System";
-
-        case GT_IMAGE:
-            return "Custom Image";
-
-        default:
-            return "Unknown";
-        }
-}
-
-const char* GalaxySizeToString ( GalaxySize size )
-{
-    switch ( size )
-        {
-        case GS_TINY:
-            return "Tiny (50 ly)";
-
-        case GS_SMALL:
-            return "Small (200 ly)";
-
-        case GS_MEDIUM:
-            return "Medium (800 ly)";
-
-        case GS_LARGE:
-            return "Large (3,200 ly)";
-
-        case GS_HUGE:
-            return "Huge (12,800 ly)";
-
-        case GS_ONESYSTEM:
-            return "One System";
-
-        default:
-            return "Unknown";
-        }
-}
-
-/////////
-
-enum Layer
-{
-    LAYER_UNDERGROUND,
-    LAYER_SURFACE,
-    LAYER_ATMOSPHERE,
-};
-
-struct Time
-{
-    std::chrono::year_month_day date
-    {
-        std::chrono::year{2026} / std::chrono::September / 26 // founding of the project. if this date comes up you did something wrong...
-    };
-    std::chrono::hours current_hour {0};
-};
 /////////////////
 //MAJOR CLASSES//
 /////////////////
@@ -135,6 +13,24 @@ class CelestialBody;
 class Tile;
 class StarSystem;
 class Organization;
+class KeplerianOrbit;
+class Resource;
+
+class StarSystem
+{
+    // NOTE: THIS SHOULD NOT CONTAIN MUCH! BODIES' ORBITS ARE DEFINED IN TERMS OF EACH OTHER ETC
+public:
+    std::vector<CelestialBody*> bodies;
+
+    double posx{};
+    double posy{};
+    double posz{};
+
+    StarSystem ( double x, double y, double z )
+        : posx ( x ), posy ( y ), posz ( z )
+    {
+    }
+};
 
 class Galaxy
 {
@@ -143,15 +39,14 @@ class Galaxy
         notes go here....
     */
 
-
+public:
     //----DIMENSIONS (approx. dimensions of Milky Way Width: w and d 946 quadrillion km, h 94.8 quadrillion km. Or: 100k light year, and 10k light year.
     // THIS SHOULD NEVER COME IN THIS IS A SENTINEL VALUE! GALAXIES IN GAME ARE WAY SMALLER!
-private:
+
     double m_width { 9.46e17 };
     double m_depth { 9.46e17 };
     double m_height { 9.46e16 };
 
-public:
 
 
     //----CONFIGURATION
@@ -198,6 +93,36 @@ public:
         std::cout << "num.systems: " << starSystems.size() << '\n';
         std::cout << "num.empires: " << topLevelOrgs.size() << '\n';
     }
+
+    // dimgetters
+    double widthLY() const
+    {
+        return m_width / KM_IN_LY;
+    }
+
+    double depthLY() const
+    {
+        return m_depth / KM_IN_LY;
+    }
+
+    double heightLY() const
+    {
+        return m_height / KM_IN_LY;
+    }
+
+    // creation
+    void createStarSystem ( double x, double y, double z )
+    {
+        starSystems.emplace_back ( x, y, z );
+    }
+
+    void generateStars()  // CALL ONCE ONLY!!!!!!!!!
+    {
+        // complete placeholder. places the stars RANDOMLY without considering the distance or galaxy type. FIX LATER!
+        while(starSystems.size() < EXPECTED_STAR_COUNT){
+            createStarSystem(kt::getRandom(-m_width/2, m_width/2), kt::getRandom(-m_height/2, m_height/2), kt::getRandom(-m_depth/2, m_depth/2)); // it should not be out of order.
+        }
+    }
 };
 
 class Tile
@@ -207,26 +132,113 @@ public:
     Layer layer {LAYER_SURFACE};
 };
 
+
+class KeplerianOrbit
+{
+    // Orbital size and shape
+    double semiMajorAxis{};           // km
+    double eccentricity{};            // dimensionless
+
+    // Orbital orientation (radians)
+    double inclination{};
+    double longitudeAscendingNode{};
+    double argumentOfPeriapsis{};
+
+    // Position at reference epoch
+    double meanAnomalyAtEpoch{};      // radians
+    double epoch{};                   // hours
+
+    // Gravitational parameter
+    double gravitationalParameter{};  // km^3 / h^2
+
+    KeplerianOrbit (
+        double semiMajorAxis,
+        double eccentricity,
+        double inclination,
+        double longitudeAscendingNode,
+        double argumentOfPeriapsis,
+        double meanAnomalyAtEpoch,
+        double epoch,
+        double gravitationalParameter
+    )
+        : semiMajorAxis ( semiMajorAxis ),
+          eccentricity ( eccentricity ),
+          inclination ( inclination ),
+          longitudeAscendingNode ( longitudeAscendingNode ),
+          argumentOfPeriapsis ( argumentOfPeriapsis ),
+          meanAnomalyAtEpoch ( meanAnomalyAtEpoch ),
+          epoch ( epoch ),
+          gravitationalParameter ( gravitationalParameter )
+    {
+    }
+
+    // Orbital period in hours
+    double getOrbitalPeriod() const
+    {
+        return 2.0 * std::numbers::pi *
+               std::sqrt (
+                   std::pow ( semiMajorAxis, 3 ) /
+                   gravitationalParameter
+               );
+    }
+
+    // Mean motion in radians per hour
+    double getMeanMotion() const
+    {
+        return std::sqrt (
+                   gravitationalParameter /
+                   std::pow ( semiMajorAxis, 3 )
+               );
+    }
+};
+
 class CelestialBody
 {
 public:
-    CelestialBody* parent = nullptr; // what it orbits
+    std::string name = "Placeholder";
+
+    CelestialBody * parent = nullptr; // what it orbits
+
+    CelestialBodyType type = CBT_TERRESTRIAL;
     double mass = 5.972e21; // tons. mass of earth. maybe switch to kilotons?
+    long int radius = 6371; // km. radius of earth. long int used in order to fit supergiant stars
+    int temp = 274; // temperature in K
+
+    KeplerianOrbit orbit;
+
+    // masses must add up to mass above
+    std::vector<Resource> atmosphere; // self expl
+    std::vector<Resource> volatiles; // liquids, ice
+    std::vector<Resource> bulk; // rock
+
     std::vector<Tile> tiles; // hexes
 
+    // Constructor
+    /* MAKE CONSTRUCTOR AFTER IT'S SPECIFIED
+
+    CelestialBody (
+            const std::string& name,
+            double mass,
+            long int radius,
+            const KeplerianOrbit& orbit
+        )
+            : name ( name ),
+              mass ( mass ),
+              radius ( radius ),
+              orbit ( orbit )
+        {
+        }
+    */
 };
 
-class StarSystem
-{
-public:
-    std::vector<CelestialBody> bodies;
 
-};
+
 
 class Organization
 {
 public:
-    int placeholder = 2;
+    std::vector<Organization*> parentOrgs;
+    std::vector<Organization*> subjectOrgs;
 
 };
 #endif

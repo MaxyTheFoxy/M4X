@@ -35,6 +35,8 @@
 		<Unit filename="../lib/libktsys.h" />
 		<Unit filename="Game.cpp" />
 		<Unit filename="Game.h" />
+		<Unit filename="Renderer.cpp" />
+		<Unit filename="Renderer.h" />
 		<Unit filename="Utilities.h" />
 		<Unit filename="main.cpp" />
 		<Extensions />
