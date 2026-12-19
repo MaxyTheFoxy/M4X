@@ -5,7 +5,7 @@
 //#include "Utilities.h"
 #include "rlgl.h"
 #include <iostream>
-
+#include <string>
 
 Renderer::Renderer ( const Galaxy& galaxy )
     : galaxy ( galaxy )
@@ -15,7 +15,7 @@ Renderer::Renderer ( const Galaxy& galaxy )
 void Renderer::Initialize()
 {
 
-    InitWindow ( 800, 600, "M4X" );
+    InitWindow ( 1280, 800, "M4X" );
     fixedsysFont = LoadFont ( "resources/FSEX302.ttf" ); // fixedsys excelsior
     SetTargetFPS ( 60 );
 
@@ -31,7 +31,7 @@ void Renderer::Initialize()
     camera.position = {galaxy.m_width * RENDER_SCALE * 0.1, galaxy.m_height * RENDER_SCALE * 0.1, galaxy.m_depth * RENDER_SCALE * 0.1};
     camera.target = {0.0f, 0.0f, 0.0f};
     camera.up = {0.0f, 1.0f, 0.0f};
-    camera.fovy = 60.0f;
+    camera.fovy = 90.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
     std::cout << "\n\nRenderer initialized\n";
@@ -66,7 +66,9 @@ void Renderer::Draw()
                            Vector3CrossProduct ( cameraRight, cameraForward )
                        );
 
-    // scaffolding
+    ////////////////////////
+    //WORLD SCAFFOLDS//
+    ////////////////////////
     DrawCubeWires ( // bounding box
     {0, 0, 0},
     ( float ) ( galaxy.m_width * RENDER_SCALE ),
@@ -78,7 +80,7 @@ void Renderer::Draw()
 
     // render helper circle (hc)
     const float hcDistance = 10.0f;
-    const float hcPixelRadius = 60.0f;
+    const float hcPixelRadius = 32.0f;
 
     // calculate world-space radius
     float radius = hcDistance * tanf ( camera.fovy * DEG2RAD * 0.5f ) * ( hcPixelRadius * 2.0f / GetScreenHeight() );
@@ -100,13 +102,18 @@ void Renderer::Draw()
                 1.0f, 0.0f, 0.0f
             },
             90.0f,
-            BLUE
+            {
+                32,32,200,static_cast<unsigned char>(255 - i*10) // dimmen
+            }
             );
         }
 
 // todo add sticks
 
-    // render the stars
+    ////////////////////////
+    //STAR RENDERING//
+    ////////////////////////
+
     Rectangle source =
     {
         0.0f,
@@ -114,6 +121,13 @@ void Renderer::Draw()
         ( float ) starCircleTexture.width,
         ( float ) starCircleTexture.height
     };
+
+    // for diag
+    int visibleStars = 0;
+    int culledStars = 0;
+
+    float aspectRatio =
+        ( float ) GetScreenWidth() / GetScreenHeight();
 
     for ( const StarSystem& system : galaxy.starSystems )
         {
@@ -125,9 +139,26 @@ void Renderer::Draw()
                 system.posz * RENDER_SCALE
             };
 
+            // CULLING
+            if ( !IsInCameraFrustum (
+                        starPosition,
+                        0.03f, // billboard bounding radius
+                        camera.position,
+                        cameraForward,
+                        cameraRight,
+                        cameraUp,
+                        camera.fovy,
+                        aspectRatio
+                    ) )
+                {
+                    culledStars++;
+                    continue;
+                }
+
+            visibleStars++;
             float distance = Vector3Distance ( camera.position, starPosition );
 
-            float falloff = 8.0f;
+            float falloff = 16.0f;
             float opacity = 1.0f / ( // inverse square based falloff
                                 1.0f + ( distance * distance ) / ( falloff * falloff )
                             );
@@ -147,16 +178,42 @@ void Renderer::Draw()
         }
 
     EndMode3D();
-    /*
-        DrawTextEx (
-            fixedsysFont,
-            "Galaxy preview",
-        {100, 50},
-        32,
-        2,
-        RAYWHITE
-        );
-    */
+    ////////////////////////
+    //ONSCREEN DIAGNOSTICS//
+    ////////////////////////
+
+    std::string diagText = std::format (
+                               "Total stars: {}\n" // cnt
+                               "Visible stars: {}\n" // cll
+                               "Culled stars: {}\n" // ^
+                               "Stars that are too close together: {}\n" // scl
+                               "Position (ly): {:.2f}, {:.2f}, {:.2f}", // pos
+
+                               // cnt
+                               galaxy.starSystems.size(),
+
+                               // cll
+                               visibleStars,
+                               culledStars,
+
+                               // scl
+                               galaxy.starsThatAreTooClose,
+
+                               // pos
+                               camera.position.x / RENDER_SCALE / KM_IN_LY,
+                               camera.position.y / RENDER_SCALE / KM_IN_LY,
+                               camera.position.z / RENDER_SCALE / KM_IN_LY
+                           );
+
+    DrawTextEx (
+        fixedsysFont,
+        diagText.c_str(),
+    {32, 32},
+    16,
+    2,
+    RAYWHITE
+    );
+
     EndDrawing();
 }
 

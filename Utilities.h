@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <variant>
 #include <string>
+#include <cstdint>
+#include <cmath>
 
 /////////////////////////
 //ENUMS AND GLOBAL VARS// awawawawawa
@@ -15,13 +17,78 @@ const static std::string banner { "███╗   ███╗██╗  ██�
 
 const static std::string currentVersion { "M4X 0.0.1 (Pre-Alpha)" };
 
-const double STARS_PER_LY3 = 0.004; // rough value, should not be used for anything but estimates
+const double STARS_PER_LY3 = 0.003; // rough value, should not be used for anything but estimates
 static const double KM_IN_LY = 9.461e12f; // 1 light-year (ly) = 9.461 trillion kilometres (km).
 
 constexpr double RENDER_SCALE = 1e-14; // for raylib
 
 constexpr double SUN_MU = 1.32712440018e11 * 3600.0 * 3600.0; // gravitational parameter of Sun in km3/hr2
 constexpr double AU = 149597870.7; // astronomical unit in km
+
+// colorstuff (srgb)
+struct RGB
+{
+    uint8_t r, g, b;
+};
+
+struct Blackbody
+{
+    float temp;
+    RGB color;
+};
+static constexpr std::array<Blackbody, 17> blackbodyLUT = {{
+        {1000, {255,  56,   0}},
+        {1500, {255, 109,   0}},
+        {2000, {255, 137,  18}},
+        {2500, {255, 161,  72}},
+        {3000, {255, 177, 110}},
+        {3500, {255, 190, 137}},
+        {4000, {255, 202, 161}},
+        {4500, {255, 213, 180}},
+        {5000, {255, 228, 206}},
+        {5500, {255, 236, 224}},
+        {6000, {255, 243, 239}},
+        {6500, {255, 249, 253}},
+        {7000, {245, 243, 255}},
+        {7500, {235, 238, 255}},
+        {8000, {227, 233, 255}},
+        {9000, {214, 225, 255}},
+        {10000, {204, 219, 255}}
+    }
+};
+
+inline RGB tempToRGB ( int temp ) // in K
+{
+    temp = std::clamp ( temp, 1000, 10000 ); // maybe expand?
+
+    for ( size_t i = 0; i < blackbodyLUT.size() - 1; ++i ) // find the surrounding lookup entries
+        {
+            const auto& a = blackbodyLUT[i];
+            const auto& b = blackbodyLUT[i + 1];
+
+            if ( temp <= b.temp ) // see if found correct interv
+                {
+                    float t = ( temp - a.temp ) / // lerp factor
+                              ( b.temp - a.temp );
+
+                    auto lerp = [t] ( uint8_t x, uint8_t y ) -> uint8_t
+                    {
+                        return static_cast<uint8_t> (
+                            std::round ( x + t * ( y - x ) )
+                        );
+                    };
+
+                    return
+                    {
+                        lerp ( a.color.r, b.color.r ),
+                        lerp ( a.color.g, b.color.g ),
+                        lerp ( a.color.b, b.color.b )
+                    };
+                }
+        }
+
+    return blackbodyLUT.back().color;
+}
 
 enum GalaxyType
 {
@@ -145,14 +212,7 @@ enum CelestialBodyType
 
 
 
-struct Time
-{
-    std::chrono::year_month_day date
-    {
-        std::chrono::year{2026} / std::chrono::September / 26 // founding of the project. if this date comes up you did something wrong...
-    };
-    std::chrono::hours current_hour {0};
-};
+
 
 ////////////////////////// here go all the resource stuff. should be its own .h
 enum ResourceCat
@@ -164,11 +224,13 @@ enum ResourceCat
     RCAT_ZZZ_THIS_SHOULD_NEVER_APPEAR,
 };
 
-struct FinishedGoodData {
+struct FinishedGoodData
+{
     int quality; // should be 0 to 5
 };
 
-struct MaterielData {
+struct MaterielData
+{
     int placeholder;
 };
 

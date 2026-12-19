@@ -25,6 +25,7 @@
     - 121226: reorganized slightly
     - 141226: made a window with dummy text, did some work on resource framework
     - 181226: the galaxy renderer is now semi-usable! still have placeholder stuff
+    - 191226: added onscreen diagnostics. added culling. began work on galaxy shapes
 
 ----------------------------------------------------
 
@@ -52,7 +53,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
-#include <FastNoise/FastNoise.h>
+//#include <FastNoise/FastNoise.h>
 
 Galaxy setupGalaxy ( GalaxySize gal_size, GalaxyType gal_type, int seed )
 {
@@ -118,11 +119,12 @@ int main()
     std::cout << banner << currentVersion << '\n';
 
     // init
-    Galaxy testgal{setupGalaxy ( GS_MEDIUM, GT_DISK, 67 ) };
+    Galaxy testgal{setupGalaxy ( GS_SMALL, GT_DISK, 68 ) };
 
     testgal.printGalaxyStats();
     testgal.generateStars();
-    Renderer renderer(testgal);
+    testgal.sc_findStarsTooClose ( KM_IN_LY * 1 );
+    Renderer renderer ( testgal );
 
     renderer.Initialize();
 

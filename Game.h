@@ -2,9 +2,9 @@
 #define M4XGAME_H
 #include "Utilities.h"
 #include "libktsys.h"
-#include <FastNoise/FastNoise.h>
+//#include <FastNoise/FastNoise.h>
 #include <iostream>
-
+#include <chrono>
 
 /////////////////
 //MAJOR CLASSES//
@@ -15,6 +15,15 @@ class StarSystem;
 class Organization;
 class KeplerianOrbit;
 class Resource;
+
+struct Time
+{
+    std::chrono::year_month_day date
+    {
+        std::chrono::year{2026} / std::chrono::September / 26 // founding of the project. if this date comes up you did something wrong...
+    };
+    std::chrono::hours current_hour {0};
+};
 
 class StarSystem
 {
@@ -116,12 +125,65 @@ public:
         starSystems.emplace_back ( x, y, z );
     }
 
-    void generateStars()  // CALL ONCE ONLY!!!!!!!!!
+    void generateStarsElliptical()
     {
-        // complete placeholder. places the stars RANDOMLY without considering the distance or galaxy type. FIX LATER!
-        while(starSystems.size() < EXPECTED_STAR_COUNT){
-            createStarSystem(kt::getRandom(-m_width/2, m_width/2), kt::getRandom(-m_height/2, m_height/2), kt::getRandom(-m_depth/2, m_depth/2)); // it should not be out of order.
-        }
+        while ( starSystems.size() < EXPECTED_STAR_COUNT )
+            {
+                // using gaussian
+                double stdd = 7.0;
+
+                double sigmaX = m_width / stdd;
+                double sigmaY = m_height / stdd;
+                double sigmaZ = m_depth / stdd;
+
+                double x = kt::getRandom ( -stdd/2 * sigmaX, stdd/2 * sigmaX );
+                double y = kt::getRandom ( -stdd/2 * sigmaY, stdd/2 * sigmaY );
+                double z = kt::getRandom ( -stdd/2 * sigmaZ, stdd/2 * sigmaZ );
+
+                double density = std::exp (
+                                     -0.5 * (
+                                         ( x * x ) / ( sigmaX * sigmaX ) +
+                                         ( y * y ) / ( sigmaY * sigmaY ) +
+                                         ( z * z ) / ( sigmaZ * sigmaZ )
+                                     )
+                                 );
+
+                if ( kt::getRandom ( 0.0, 1.0 ) < density )
+                    {
+                        createStarSystem ( x, y, z );
+                    }
+            }
+    }
+    void generateStars()  // this sounds stupid but case switch has some annoying restrictions on variable declarations
+    {
+        if ( gal_type == GT_ELLIPTICAL )
+            generateStarsElliptical();
+
+        if ( gal_type == GT_DISK )
+            generateStarsElliptical();
+    }
+
+    // sanity checks sc_
+    int starsThatAreTooClose = 0;
+    void sc_findStarsTooClose ( // returns indices of problematic systems,
+        double minDistance )
+    {
+        const double minDistance2 = minDistance * minDistance;
+
+        for ( size_t i = 0; i < starSystems.size(); ++i ) // not efficient but it is going to be only run once so
+            {
+                for ( size_t j = i + 1; j < starSystems.size(); ++j )
+                    {
+                        double dx = starSystems[i].posx - starSystems[j].posx;
+                        double dy = starSystems[i].posy - starSystems[j].posy;
+                        double dz = starSystems[i].posz - starSystems[j].posz;
+
+                        if ( dx * dx + dy * dy + dz * dz < minDistance2 )
+                            {
+                                starsThatAreTooClose++;
+                            }
+                    }
+            }
     }
 };
 
@@ -203,6 +265,8 @@ public:
     double mass = 5.972e21; // tons. mass of earth. maybe switch to kilotons?
     long int radius = 6371; // km. radius of earth. long int used in order to fit supergiant stars
     int temp = 274; // temperature in K
+
+    RGB color{255, 0, 255}; // if you see a bright magenta body something is wrong
 
     KeplerianOrbit orbit;
 
