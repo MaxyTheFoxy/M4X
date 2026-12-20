@@ -12,7 +12,9 @@
 ╔╦╗╔═╗╔╦╗╔═╗
  ║ ║ ║ ║║║ ║
  ╩ ╚═╝═╩╝╚═╝
-    1. make galaxy types actually matter
+    1. Scale stars more sensibly when rendering
+    2. Implement Gaussians for stars
+    3. Double star systems!
     2. Figure out a better way to do todos?
 ----------------------------------------------------
 ╔═╗┬ ┬┌─┐┌┐┌┌─┐┌─┐┬  ┌─┐┌─┐
@@ -26,6 +28,7 @@
     - 141226: made a window with dummy text, did some work on resource framework
     - 181226: the galaxy renderer is now semi-usable! still have placeholder stuff
     - 191226: added onscreen diagnostics. added culling. began work on galaxy shapes
+    - 201226: 2-pass star rendering. colored stars. stellar evolution modeled now
 
 ----------------------------------------------------
 
@@ -72,17 +75,17 @@ Galaxy setupGalaxy ( GalaxySize gal_size, GalaxyType gal_type, int seed )
             gal_dim = { 4.7304e14, 4.7304e14, 4.7304e14 };
             break; // 50 ly
         case GS_SMALL:
-            gal_dim = { 1.89216e15, 1.89216e15, 1.89216e15 };
-            break; // 200 ly
+            gal_dim = { 1.41912e15, 1.41912e15, 1.41912e15 };
+            break; // 150 ly
         case GS_MEDIUM:
-            gal_dim = { 7.56864e15, 7.56864e15, 7.56864e15 };
-            break; // 800 ly
+            gal_dim = { 2.3652e15, 2.3652e15, 2.3652e15 };
+            break; // 250 ly
         case GS_LARGE:
-            gal_dim = { 3.027456e16, 3.027456e16, 3.027456e16 };
-            break; // 3200 ly
+            gal_dim = { 3.78432e15, 3.78432e15, 3.78432e15 };
+            break; // 400 ly
         case GS_HUGE:
-            gal_dim = { 1.2109824e17, 1.2109824e17, 1.2109824e17 };
-            break; // 12800 ly
+            gal_dim = { 4.7304e15, 4.7304e15, 4.7304e15 };
+            break; // 500 ly
         case GS_ONESYSTEM:
             gal_dim = { 1.89216e13, 1.89216e13, 1.89216e13 };
             break; // 2 ly but not really
@@ -119,7 +122,7 @@ int main()
     std::cout << banner << currentVersion << '\n';
 
     // init
-    Galaxy testgal{setupGalaxy ( GS_SMALL, GT_DISK, 68 ) };
+    Galaxy testgal{setupGalaxy ( GS_LARGE, GT_DISK, 68 ) };
 
     testgal.printGalaxyStats();
     testgal.generateStars();

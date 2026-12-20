@@ -4,6 +4,7 @@
 #include <chrono>
 #include <unordered_map>
 #include <variant>
+#include <raylib.h>
 #include <string>
 #include <cstdint>
 #include <cmath>
@@ -17,12 +18,13 @@ const static std::string banner { "███╗   ███╗██╗  ██�
 
 const static std::string currentVersion { "M4X 0.0.1 (Pre-Alpha)" };
 
-const double STARS_PER_LY3 = 0.003; // rough value, should not be used for anything but estimates
+const double STARS_PER_LY3 = 0.004; // rough value, should not be used for anything but estimates
 static const double KM_IN_LY = 9.461e12f; // 1 light-year (ly) = 9.461 trillion kilometres (km).
 
 constexpr double RENDER_SCALE = 1e-14; // for raylib
 
 constexpr double SUN_MU = 1.32712440018e11 * 3600.0 * 3600.0; // gravitational parameter of Sun in km3/hr2
+constexpr double MSUN = 1.989e27; // mass of sun in tons
 constexpr double AU = 149597870.7; // astronomical unit in km
 
 // colorstuff (srgb)
@@ -30,6 +32,11 @@ struct RGB
 {
     uint8_t r, g, b;
 };
+
+inline Color toRaylibColor(const RGB& rgb) // use like DrawRectangle(67, 420, 1337, 69, ToRaylibColor(color));
+{
+    return Color{ rgb.r, rgb.g, rgb.b, 255 };
+}
 
 struct Blackbody
 {

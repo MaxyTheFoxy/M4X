@@ -6,6 +6,8 @@
 #include "rlgl.h"
 #include <iostream>
 #include <string>
+#include <algorithm>
+#include <vector>
 
 Renderer::Renderer ( const Galaxy& galaxy )
     : galaxy ( galaxy )
@@ -20,9 +22,9 @@ void Renderer::Initialize()
     SetTargetFPS ( 60 );
 
     // set up star billboard
-    Image starCircleImg = GenImageColor ( 64, 64, BLANK ); // empty img
+    Image starCircleImg = GenImageColor ( 64, 64, {255, 255, 255, 0} ); // empty img
 
-    ImageDrawCircle ( &starCircleImg, 32, 32, 30, YELLOW ); // draw yellow circle onto it
+    ImageDrawCircle ( &starCircleImg, 32, 32, 30, WHITE ); // draw white (plachodler) circle onto it
 
     starCircleTexture = LoadTextureFromImage ( starCircleImg ); // send to gpu
 
@@ -103,7 +105,7 @@ void Renderer::Draw()
             },
             90.0f,
             {
-                32,32,200,static_cast<unsigned char>(255 - i*10) // dimmen
+                32, 32, 200, static_cast<unsigned char> ( 255 - i * 10 ) // dimmen
             }
             );
         }
@@ -129,9 +131,19 @@ void Renderer::Draw()
     float aspectRatio =
         ( float ) GetScreenWidth() / GetScreenHeight();
 
+    struct Billboard
+    {
+        const StarSystem* system;
+        Vector3 position;
+        float depth;
+    };
+
+    std::vector<Billboard> billboards;
+    billboards.reserve ( galaxy.starSystems.size() ); // prealloc memory
+
+    // MAIN RENDERING LOOP
     for ( const StarSystem& system : galaxy.starSystems )
         {
-
             Vector3 starPosition =
             {
                 system.posx * RENDER_SCALE,
@@ -139,45 +151,78 @@ void Renderer::Draw()
                 system.posz * RENDER_SCALE
             };
 
-            // CULLING
-            if ( !IsInCameraFrustum (
+            // pass 1 collect, calc distance, store
+            if ( !IsInCameraFrustum ( // drop out of the loop if star isnt visible
                         starPosition,
-                        0.03f, // billboard bounding radius
+                        0.03f,
                         camera.position,
                         cameraForward,
                         cameraRight,
                         cameraUp,
                         camera.fovy,
-                        aspectRatio
-                    ) )
+                        aspectRatio ) )
                 {
                     culledStars++;
                     continue;
                 }
 
             visibleStars++;
-            float distance = Vector3Distance ( camera.position, starPosition );
 
-            float falloff = 16.0f;
-            float opacity = 1.0f / ( // inverse square based falloff
-                                1.0f + ( distance * distance ) / ( falloff * falloff )
+            // camera space depth
+            float depth = Vector3DotProduct ( // the result tells us the star's distance along the camera's viewing direction
+                              Vector3Subtract ( starPosition, camera.position ), // vector pointing from camera to star
+                              cameraForward
+                          );
+
+            billboards.push_back ( {&system, starPosition, depth} ); // now add to vector
+        }
+
+    // sort far to near
+    std::sort (
+        billboards.begin(),
+        billboards.end(),
+        [] ( const Billboard & a, const Billboard & b )
+    {
+        return a.depth > b.depth;
+    } );
+
+    // pass 2 render
+    rlDisableDepthMask();
+
+    for ( const Billboard& billboard : billboards )
+        {
+            const StarSystem& system = *billboard.system;
+            Vector3 starPosition = billboard.position;
+
+            float distance = Vector3Distance (
+                                 camera.position,
+                                 starPosition
+                             );
+
+            float falloff = 4.0f;
+
+            float opacity = 1.0f / (
+                                1.0f + ( distance * distance ) /
+                                ( falloff * falloff )
                             );
-            opacity = Clamp ( opacity, 0.08f, 1.0f ); // prevent stars from disappearing completely
 
-            DrawBillboardPro ( // so they billboard vertically too
+            opacity = Clamp ( opacity, 0.08f, 1.0f );
+
+            DrawBillboardPro (
                 camera,
                 starCircleTexture,
                 source,
                 starPosition,
                 cameraUp,
-            {0.02f, 0.02f},
+            {system.sysDotSize, system.sysDotSize},
             {0.0f, 0.0f},
             0.0f,
-            Fade ( YELLOW, opacity )
+            Fade ( toRaylibColor ( system.sysDotColor ), opacity )
             );
         }
 
     EndMode3D();
+
     ////////////////////////
     //ONSCREEN DIAGNOSTICS//
     ////////////////////////

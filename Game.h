@@ -5,6 +5,9 @@
 //#include <FastNoise/FastNoise.h>
 #include <iostream>
 #include <chrono>
+#include <algorithm>
+#include <cmath>
+#include <string>
 
 /////////////////
 //MAJOR CLASSES//
@@ -25,19 +28,276 @@ struct Time
     std::chrono::hours current_hour {0};
 };
 
+class Tile
+{
+public:
+    CelestialBody* parent = nullptr; // where it is on
+    Layer layer {LAYER_SURFACE};
+};
+
+class Organization
+{
+public:
+    std::vector<Organization*> parentOrgs;
+    std::vector<Organization*> subjectOrgs;
+
+};
+
+class CelestialBody
+{
+public:
+    std::string name = "Placeholder";
+
+    CelestialBody * parent = nullptr; // what it orbits
+
+    CelestialBodyType type = CBT_TERRESTRIAL;
+    double mass = 5.972e21; // tons. mass of earth. maybe switch to kilotons?
+    long int radius = 6371; // km. radius of earth. long int used in order to fit supergiant stars
+    int temp = 274; // temperature in K
+
+    const double age = 4.5e9; // in years. don't bother incrementing, this is for generation ONLY
+    const double metallicity = 1.0; // only use if star
+
+    RGB color{255, 0, 255}; // if you see a bright magenta body something is wrong
+
+    // KeplerianOrbit orbit;
+
+    // masses must add up to mass above
+    std::vector<Resource> atmosphere; // self expl
+    std::vector<Resource> volatiles; // liquids, ice
+    std::vector<Resource> bulk; // rock
+
+    std::vector<Tile> tiles; // hexes
+
+    // Constructor
+
+    CelestialBody (
+        const std::string& name,
+        CelestialBodyType type,
+        double mass,
+        long int radius,
+        int temp,
+        const double age
+        // const KeplerianOrbit& orbit
+    )
+        : name ( name ),
+          type ( type ),
+          mass ( mass ),
+          radius ( radius ),
+          temp ( temp ),
+          age ( age )
+          // orbit ( orbit )
+    {
+    }
+};
+
 class StarSystem
 {
     // NOTE: THIS SHOULD NOT CONTAIN MUCH! BODIES' ORBITS ARE DEFINED IN TERMS OF EACH OTHER ETC
 public:
-    std::vector<CelestialBody*> bodies;
+    std::vector<CelestialBody> bodies;
 
     double posx{};
     double posy{};
     double posz{};
 
+    // have systemMass here to be distributed between star and planets
+
+    RGB sysDotColor = {255, 0, 255}; // if you see a bright magenta dot something is wrong
+    float sysDotSize = 0.2f;
+
     StarSystem ( double x, double y, double z )
         : posx ( x ), posy ( y ), posz ( z )
     {
+    }
+
+    // star system creation function, for now a total placeholder!
+
+
+    CelestialBody evolveStar ( double mass, double age, double metallicity )
+    {
+        double initialMass = mass / MSUN; // adjust to solar masses
+        double lifetime = 1.0e10 * pow ( initialMass, -2.5 ); // main seq
+        lifetime *= pow ( std::max ( 0.01, metallicity ), 0.1 ); // correct for metallicity
+        double t = age / lifetime; // normalized
+        double Z = std::max ( 0.01, metallicity ); // clamp metallicity to be safe
+
+        CelestialBodyType type = CBT_STAR;
+
+        long int radius = 0;
+        int temp = 0;
+        double luminosity = 0.0;
+
+        // main sequence
+        if ( t < 1.0 )
+            {
+                double evolution = 1.0 + 0.4 * pow ( t, 2.0 );
+
+                radius = 696340.0 * pow ( initialMass, 0.8 ) * pow ( Z, 0.05 );
+                radius *= 1.0 + 0.15 * t;
+
+                luminosity = pow ( initialMass, 3.5 ) * pow ( Z, -0.15 );
+                luminosity *= evolution;
+
+                temp = 5772.0 * pow ( luminosity / pow ( radius / 696340.0, 2.0 ), 0.25 );
+            }
+
+        // red giant branch
+        else if ( t < 1.15 )
+            {
+                double g = ( t - 1.0 ) / 0.15; // progress through the giant stage
+
+                radius = 696340.0 * ( pow ( initialMass, 0.8 ) * ( 1.0 + 0.5 * g )
+                                      + 100.0 * pow ( initialMass, 0.3 ) * pow ( g, 2.0 ) );
+
+                luminosity = pow ( initialMass, 3.5 ) * ( 1.0 + 100.0 * g );
+                temp = 5772.0 * pow ( luminosity / pow ( radius / 696340.0, 2.0 ), 0.25 );
+            }
+
+        // horizontal branch / helium burning
+        else if ( t < 1.25 )
+            {
+                double g = ( t - 1.15 ) / 0.10;
+
+                radius = 696340.0 * 10.0 * pow ( initialMass, 0.2 );
+                luminosity = 50.0 * initialMass * ( 1.0 - 0.2 * g );
+
+                temp = 5772.0 * pow ( luminosity / pow ( radius / 696340.0, 2.0 ), 0.25 );
+            }
+
+        // asymptotic giant branch
+        else if ( t < 1.30 )
+            {
+                double g = ( t - 1.25 ) / 0.05;
+
+                radius = 696340.0 * 150.0 * pow ( initialMass, 0.25 );
+                luminosity = 2000.0 * pow ( initialMass, 0.5 ) * ( 0.5 + 0.5 * g );
+
+                temp = 5772.0 * pow ( luminosity / pow ( radius / 696340.0, 2.0 ), 0.25 );
+            }
+
+        // remnant phase
+        else
+            {
+                type = CBT_STARRREMNANT; // starn't
+
+                double remnantMass = 0.0;
+                double coolingAge = std::max ( 1.0e6, age - lifetime * 1.30 );
+
+                // white dwarf
+                if ( initialMass < 8.0 )
+                    {
+                        remnantMass = 0.109 * initialMass + 0.394;
+                        remnantMass = std::clamp ( remnantMass, 0.45, 1.35 );
+
+                        double Mch = 1.44;
+
+                        radius = 696340.0 * 0.0112 * sqrt (
+                                     pow ( Mch / remnantMass, 2.0 / 3.0 ) -
+                                     pow ( remnantMass / Mch, 2.0 / 3.0 )
+                                 );
+
+                        temp = 100000.0 * pow ( coolingAge / 1.0e6, -0.18 );
+                        temp = std::clamp ( temp, 2000, 150000 );
+                    }
+
+                // neutron star
+                else if ( initialMass < 20.0 )
+                    {
+                        remnantMass = 1.4;
+
+                        radius = 12;
+                        temp = 1000000.0 * pow ( coolingAge / 1.0e5, -0.25 );
+                        temp = std::max ( 10000, temp );
+                    }
+
+                // black hole
+                else
+                    {
+                        remnantMass = std::max ( 3.0, initialMass * 0.2 );
+
+                        radius = 1; // ADD CHANDRASEKAR LATER
+                        temp = 0; // hawking radiation is negligible at our masses
+                    }
+
+                mass = remnantMass * MSUN; // convert remnant mass back to tons
+            }
+
+        // ensure valid values
+        radius = std::max ( 1L, radius );
+        temp = std::max ( 0, temp );
+
+        // logging
+        std::string diagText = std::format (
+                                   "Generated a star. Mass (tons): {}\n Type: {}\n Radius (km): {}\n Temperature (K): {}\nAge (yr): {}\n\n",
+                                   mass,
+                                   static_cast<int> ( type ),
+                                   radius,
+                                   temp,
+                                   age
+                               );
+        std::cout << diagText;
+        return CelestialBody (
+                   "Star",
+                   type,
+                   mass,
+                   radius,
+                   temp,
+                   age
+               );
+    }
+
+    void initSystem()
+    {
+
+        bodies.emplace_back ( evolveStar ( kt::getRandom ( 0.05, 10.0 ) * MSUN, kt::getRandom ( 1e6, 10e9 ), kt::getRandom ( 0.1, 2.0 ) ) );
+
+        //std::cout << "Initted system";
+    }
+
+    void setTempToBB()
+    {
+        for ( CelestialBody& body : bodies )
+            {
+                body.color = tempToRGB ( body.temp );
+            }
+    }
+
+    void setDCTSC()  // setDotColorToStarColor
+    {
+        auto star = std::find_if (
+                        bodies.begin(),
+                        bodies.end(),
+                        [] ( const CelestialBody & body ) // first time using a lambda i hope this works
+        {
+            return body.type == CBT_STAR;
+        }
+                    );
+
+        if ( star != bodies.end() )
+            {
+                sysDotColor = star->color;
+            }
+
+        // ONCE BINARY SYSTEMS ARE IN MAKE IT AN AVERAGE!
+    }
+
+    void dotSFSR() // dotSizeFromStarRadius
+    {
+        // 696340 = sun radius = should come to 0.2f
+        auto star = std::find_if (
+                        bodies.begin(),
+                        bodies.end(),
+                        [] ( const CelestialBody & body ) // first time using a lambda i hope this works
+        {
+            return body.type == CBT_STAR;
+        }
+                    );
+
+        if ( star != bodies.end() )
+            {
+                sysDotSize = 0.01f * ( static_cast<float> ( star->radius ) / 696340.0 );
+            }
     }
 };
 
@@ -136,9 +396,9 @@ public:
                 double sigmaY = m_height / stdd;
                 double sigmaZ = m_depth / stdd;
 
-                double x = kt::getRandom ( -stdd/2 * sigmaX, stdd/2 * sigmaX );
-                double y = kt::getRandom ( -stdd/2 * sigmaY, stdd/2 * sigmaY );
-                double z = kt::getRandom ( -stdd/2 * sigmaZ, stdd/2 * sigmaZ );
+                double x = kt::getRandom ( -stdd / 2 * sigmaX, stdd / 2 * sigmaX );
+                double y = kt::getRandom ( -stdd / 2 * sigmaY, stdd / 2 * sigmaY );
+                double z = kt::getRandom ( -stdd / 2 * sigmaZ, stdd / 2 * sigmaZ );
 
                 double density = std::exp (
                                      -0.5 * (
@@ -161,7 +421,17 @@ public:
 
         if ( gal_type == GT_DISK )
             generateStarsElliptical();
+
+        // init
+        for ( StarSystem& system : starSystems ) // maybe move it out of here tbh. or split the class
+            {
+                system.initSystem();
+                system.setTempToBB();
+                system.setDCTSC();
+                system.dotSFSR();
+            }
     }
+
 
     // sanity checks sc_
     int starsThatAreTooClose = 0;
@@ -187,12 +457,7 @@ public:
     }
 };
 
-class Tile
-{
-public:
-    CelestialBody* parent = nullptr; // where it is on
-    Layer layer {LAYER_SURFACE};
-};
+
 
 
 class KeplerianOrbit
@@ -254,55 +519,10 @@ class KeplerianOrbit
     }
 };
 
-class CelestialBody
-{
-public:
-    std::string name = "Placeholder";
-
-    CelestialBody * parent = nullptr; // what it orbits
-
-    CelestialBodyType type = CBT_TERRESTRIAL;
-    double mass = 5.972e21; // tons. mass of earth. maybe switch to kilotons?
-    long int radius = 6371; // km. radius of earth. long int used in order to fit supergiant stars
-    int temp = 274; // temperature in K
-
-    RGB color{255, 0, 255}; // if you see a bright magenta body something is wrong
-
-    KeplerianOrbit orbit;
-
-    // masses must add up to mass above
-    std::vector<Resource> atmosphere; // self expl
-    std::vector<Resource> volatiles; // liquids, ice
-    std::vector<Resource> bulk; // rock
-
-    std::vector<Tile> tiles; // hexes
-
-    // Constructor
-    /* MAKE CONSTRUCTOR AFTER IT'S SPECIFIED
-
-    CelestialBody (
-            const std::string& name,
-            double mass,
-            long int radius,
-            const KeplerianOrbit& orbit
-        )
-            : name ( name ),
-              mass ( mass ),
-              radius ( radius ),
-              orbit ( orbit )
-        {
-        }
-    */
-};
 
 
 
 
-class Organization
-{
-public:
-    std::vector<Organization*> parentOrgs;
-    std::vector<Organization*> subjectOrgs;
 
-};
+
 #endif
