@@ -117,7 +117,14 @@ public:
     CelestialBody evolveStar ( double mass, double age, double metallicity )
     {
         double initialMass = mass / MSUN; // adjust to solar masses
-        double lifetime = 1.0e10 * pow ( initialMass, -2.5 ); // main seq
+        double lifetime = 0;
+        if ( initialMass < 0.5 ) // smol
+            lifetime = 1.0e10 * pow ( initialMass, -3.0 );
+        else if ( initialMass < 2.0 ) // normal
+            lifetime = 1.0e10 * pow ( initialMass, -2.5 );
+        else // big
+            lifetime = 1.0e10 * pow ( initialMass, -2.8 );
+
         lifetime *= pow ( std::max ( 0.01, metallicity ), 0.1 ); // correct for metallicity
         double t = age / lifetime; // normalized
         double Z = std::max ( 0.01, metallicity ); // clamp metallicity to be safe
@@ -249,10 +256,76 @@ public:
 
     void initSystem()
     {
+        // kroupa initial mass function (IMF). dN/dM proportional to M^-alpha
+        // dN/dM = number of stars per unit mass interval. means that the number of stars decreases rapidly as mass increases
 
-        bodies.emplace_back ( evolveStar ( kt::getRandom ( 0.05, 10.0 ) * MSUN, kt::getRandom ( 1e6, 10e9 ), kt::getRandom ( 0.1, 2.0 ) ) );
+        auto samplePowerLaw = [] ( double min, double max, double alpha ) // random value from a power-law distribution
+        {
+            double u = kt::getRandom ( 0.0, 1.0 );
+            double exponent = 1.0 - alpha;
 
-        //std::cout << "Initted system";
+            return pow (
+                       pow ( min, exponent ) +
+                       u * ( pow ( max, exponent ) - pow ( min, exponent ) ),
+                       1.0 / exponent
+                   );
+        };
+
+        // calculate relative probability of each IMF segment
+        auto integral = [] ( double min, double max, double alpha, double coefficient )
+        {
+            return coefficient *
+                   ( pow ( max, 1.0 - alpha ) - pow ( min, 1.0 - alpha ) )
+                   / ( 1.0 - alpha );
+        };
+
+        double w1 = integral ( 0.08, 0.5, 1.3, 1.0 );
+        double w2 = integral ( 0.5, 100.0, 2.3, 0.5 );
+
+        double mass; // select which to sample from
+
+        if ( kt::getRandom ( 0.0, 1.0 ) < w1 / ( w1 + w2 ) )
+            mass = samplePowerLaw ( 0.08, 0.5, 1.3 );
+        else
+            mass = samplePowerLaw ( 0.5, 100.0, 2.3 );
+
+        // stellar age distribution.. mixture of a younger thin-disk population and an older population. unlike mass, age doesn't have one universal distribution.
+        double age;
+
+        if ( kt::getRandom ( 0.0, 1.0 ) < 0.75 ) // 25% old. make tweakable?
+            {
+                // young: 0 - 8 billion years
+                age = 8.0e9 * pow ( kt::getRandom ( 0.0, 1.0 ), 1.3 );
+            }
+        else
+            {
+                // old: 8 - 13.2 billion years
+                // could be fun to make age of the universe tweakable and not hardcoded
+                age = 8.0e9 + 5.2e9 * sqrt ( kt::getRandom ( 0.0, 1.0 ) );
+            }
+
+        // met distribution
+        // [Fe/H] first (what the formulas i pilfered used), then converted to Z/Zsun
+        double ageGyr = age / 1.0e9;
+
+        // age-metallicity relation
+        double meanFeH = 0.10 - 0.035 * ageGyr;
+
+        // gaussian scatter using the central limit theorem
+        double scatter = 0.0;
+
+        for ( int i = 0; i < 12; i++ )
+            scatter += kt::getRandom ( -0.5, 0.5 );
+
+        scatter *= 0.20;
+
+        double metallicity = pow ( 10.0, meanFeH + scatter );
+
+        metallicity = std::clamp ( metallicity, 0.03, 3.0 );
+
+        bodies.emplace_back ( // add
+            evolveStar ( mass * MSUN, age, metallicity )
+        );
     }
 
     void setTempToBB()
