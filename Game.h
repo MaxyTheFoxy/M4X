@@ -179,7 +179,7 @@ public:
         // remnant phase
         else
             {
-                type = CBT_STARRREMNANT; // starn't
+                type = CBT_STARREMNANT; // starn't
 
                 double remnantMass = 0.0;
                 double coolingAge = std::max ( 1.0e6, age - lifetime * 1.30 );
@@ -263,40 +263,32 @@ public:
             }
     }
 
-    void setDCTSC()  // setDotColorToStarColor
+    void setStarProperties()
     {
         auto star = std::find_if (
                         bodies.begin(),
                         bodies.end(),
-                        [] ( const CelestialBody & body ) // first time using a lambda i hope this works
+                        [] ( const CelestialBody & body )
         {
-            return body.type == CBT_STAR;
+            return body.type == CBT_STAR || body.type == CBT_STARREMNANT;
         }
                     );
 
         if ( star != bodies.end() )
             {
-                sysDotColor = star->color;
-            }
+                // set dot color to star color
+                if ( star->type == CBT_STAR )
+                    sysDotColor = star->color;
 
-        // ONCE BINARY SYSTEMS ARE IN MAKE IT AN AVERAGE!
-    }
+                // ADD COLORING FOR BH AND NS LATER
 
-    void dotSFSR() // dotSizeFromStarRadius
-    {
-        // 696340 = sun radius = should come to 0.2f
-        auto star = std::find_if (
-                        bodies.begin(),
-                        bodies.end(),
-                        [] ( const CelestialBody & body ) // first time using a lambda i hope this works
-        {
-            return body.type == CBT_STAR;
-        }
-                    );
-
-        if ( star != bodies.end() )
-            {
-                sysDotSize = 0.01f * ( static_cast<float> ( star->radius ) / 696340.0 );
+                // set dot size based on star radius
+                // 696340 = Sun radius, which should result in 0.02f
+                sysDotSize = std::max (
+                                 ( 0.02f * std::log10 (
+                                       1.0f + static_cast<float> ( star->radius ) / 696340.0f
+                                   ) / std::log10 ( 2.0f ) ),
+                                 0.002f ); // clamp value so remnants are not microscopic
             }
     }
 };
@@ -423,12 +415,28 @@ public:
             generateStarsElliptical();
 
         // init
-        for ( StarSystem& system : starSystems ) // maybe move it out of here tbh. or split the class
+        std::cout << "Evolving stars...\n";
+
+        for ( StarSystem& system : starSystems ) //
             {
+
                 system.initSystem();
+
+
+            }
+
+        std::cout << "Determining blackbody colors...\n";
+
+        for ( StarSystem& system : starSystems ) //
+            {
                 system.setTempToBB();
-                system.setDCTSC();
-                system.dotSFSR();
+            }
+
+        std::cout << "Setting star visual sizes and colors...\n";
+
+        for ( StarSystem& system : starSystems ) //
+            {
+                system.setStarProperties(); // takes far longer than it ought to. FIX!!!!!!!
             }
     }
 

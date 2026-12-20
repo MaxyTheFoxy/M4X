@@ -214,7 +214,7 @@ enum CelestialBodyType
     CBT_GASGIANT,
 
     CBT_STAR,
-    CBT_STARRREMNANT,
+    CBT_STARREMNANT,
 };
 
 
