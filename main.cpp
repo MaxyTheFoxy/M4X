@@ -122,7 +122,7 @@ int main()
     std::cout << banner << currentVersion << '\n';
 
     // init
-    Galaxy testgal{setupGalaxy ( GS_LARGE, GT_DISK, 68 ) };
+    Galaxy testgal{setupGalaxy ( GS_HUGE, GT_DISK, 42069 ) };
 
     testgal.printGalaxyStats();
     testgal.generateStars();

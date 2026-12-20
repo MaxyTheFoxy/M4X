@@ -19,13 +19,24 @@ void Renderer::Initialize()
 
     InitWindow ( 1280, 800, "M4X" );
     fixedsysFont = LoadFont ( "resources/FSEX302.ttf" ); // fixedsys excelsior
-    SetTargetFPS ( 60 );
+    SetTargetFPS ( 90 );
 
     // set up star billboard
-    Image starCircleImg = GenImageColor ( 64, 64, {255, 255, 255, 0} ); // empty img
+    const int scale = 4;
 
-    ImageDrawCircle ( &starCircleImg, 32, 32, 30, WHITE ); // draw white (plachodler) circle onto it
+    Image starCircleImg = GenImageColor (
+                              64 * scale,
+                              64 * scale,
+    {255, 255, 255, 0}
+                          );
 
+    ImageDrawCircle (
+        &starCircleImg,
+        32 * scale,
+        32 * scale,
+        30 * scale,
+        WHITE
+    );
     starCircleTexture = LoadTextureFromImage ( starCircleImg ); // send to gpu
 
     // camera stuff
@@ -199,7 +210,7 @@ void Renderer::Draw()
                                  starPosition
                              );
 
-            float falloff = 4.0f;
+            float falloff = 7.0f;
 
             float opacity = 1.0f / (
                                 1.0f + ( distance * distance ) /

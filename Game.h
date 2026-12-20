@@ -118,6 +118,7 @@ public:
     {
         double initialMass = mass / MSUN; // adjust to solar masses
         double lifetime = 0;
+
         if ( initialMass < 0.5 ) // smol
             lifetime = 1.0e10 * pow ( initialMass, -3.0 );
         else if ( initialMass < 2.0 ) // normal
@@ -338,6 +339,7 @@ public:
 
     void setStarProperties()
     {
+
         auto star = std::find_if (
                         bodies.begin(),
                         bodies.end(),
