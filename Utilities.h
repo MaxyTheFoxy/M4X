@@ -18,10 +18,10 @@ const static std::string banner { "███╗   ███╗██╗  ██�
 
 const static std::string currentVersion { "M4X 0.0.1 (Pre-Alpha)" };
 
-const double STARS_PER_LY3 = 0.004; // rough value, should not be used for anything but estimates
-static const double KM_IN_LY = 9.461e12f; // 1 light-year (ly) = 9.461 trillion kilometres (km).
+constexpr double STARS_PER_LY3 = 0.004; // rough value, should not be used for anything but estimates
+static constexpr double KM_IN_LY = 9.461e12f; // 1 light-year (ly) = 9.461 trillion kilometres (km).
 
-constexpr double RENDER_SCALE = 1e-14; // for raylib
+constexpr double RENDER_SCALE = 3e-14; // for raylib
 
 constexpr double SUN_MU = 1.32712440018e11 * 3600.0 * 3600.0; // gravitational parameter of Sun in km3/hr2
 constexpr double MSUN = 1.989e27; // mass of sun in tons
@@ -217,8 +217,40 @@ enum CelestialBodyType
     CBT_STARREMNANT,
 };
 
+enum RemnantType
+{
+    RMTT_NONE, // remnan't
+    RMTT_WD, // white dwarf
+    RMTT_NS, // neutron star
+    RMTT_BH, // black hole
+};
 
+inline const char* CBTToString ( CelestialBodyType type )
+{
+    switch ( type )
+        {
+        case CBT_DUMMY:
+            return "if you see this it is a bug";
 
+        case CBT_ASTEROID:
+            return "Asteroid";
+
+        case CBT_TERRESTRIAL:
+            return "Terrestrial Planet";
+
+        case CBT_GASGIANT:
+            return "Gas Planet";
+
+        case CBT_STAR:
+            return "Star";
+
+        case CBT_STARREMNANT:
+            return "Stellar Remnant";
+
+        default:
+            return "Unknown";
+        }
+}
 
 
 ////////////////////////// here go all the resource stuff. should be its own .h

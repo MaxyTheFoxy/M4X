@@ -1,6 +1,7 @@
 #ifndef M4XGAME_H
 #define M4XGAME_H
 #include "Utilities.h"
+#include "CivAndSpecies.h"
 #include "libktsys.h"
 //#include <FastNoise/FastNoise.h>
 #include <iostream>
@@ -15,7 +16,6 @@
 class CelestialBody;
 class Tile;
 class StarSystem;
-class Organization;
 class KeplerianOrbit;
 class Resource;
 
@@ -35,14 +35,6 @@ public:
     Layer layer {LAYER_SURFACE};
 };
 
-class Organization
-{
-public:
-    std::vector<Organization*> parentOrgs;
-    std::vector<Organization*> subjectOrgs;
-
-};
-
 class CelestialBody
 {
 public:
@@ -51,6 +43,8 @@ public:
     CelestialBody * parent = nullptr; // what it orbits
 
     CelestialBodyType type = CBT_TERRESTRIAL;
+
+    RemnantType remnant_type = RMTT_NONE;
     double mass = 5.972e21; // tons. mass of earth. maybe switch to kilotons?
     long int radius = 6371; // km. radius of earth. long int used in order to fit supergiant stars
     int temp = 274; // temperature in K
@@ -74,6 +68,7 @@ public:
     CelestialBody (
         const std::string& name,
         CelestialBodyType type,
+        RemnantType remnant_type,
         double mass,
         long int radius,
         int temp,
@@ -82,6 +77,7 @@ public:
     )
         : name ( name ),
           type ( type ),
+          remnant_type ( remnant_type ),
           mass ( mass ),
           radius ( radius ),
           temp ( temp ),
@@ -95,6 +91,8 @@ class StarSystem
 {
     // NOTE: THIS SHOULD NOT CONTAIN MUCH! BODIES' ORBITS ARE DEFINED IN TERMS OF EACH OTHER ETC
 public:
+    std::string sys_name = "Placeholder";
+
     std::vector<CelestialBody> bodies;
 
     double posx{};
@@ -131,6 +129,8 @@ public:
         double Z = std::max ( 0.01, metallicity ); // clamp metallicity to be safe
 
         CelestialBodyType type = CBT_STAR;
+
+        RemnantType remnant_type = RMTT_NONE;
 
         long int radius = 0;
         int temp = 0;
@@ -195,6 +195,7 @@ public:
                 // white dwarf
                 if ( initialMass < 8.0 )
                     {
+                        remnant_type = RMTT_WD;
                         remnantMass = 0.109 * initialMass + 0.394;
                         remnantMass = std::clamp ( remnantMass, 0.45, 1.35 );
 
@@ -212,6 +213,8 @@ public:
                 // neutron star
                 else if ( initialMass < 20.0 )
                     {
+                        remnant_type = RMTT_NS;
+
                         remnantMass = 1.4;
 
                         radius = 12;
@@ -222,9 +225,11 @@ public:
                 // black hole
                 else
                     {
+                        remnant_type = RMTT_BH;
+
                         remnantMass = std::max ( 3.0, initialMass * 0.2 );
 
-                        radius = 1; // ADD CHANDRASEKAR LATER
+                        radius = 1; // ADD SHWARZSHILD LATER?
                         temp = 0; // hawking radiation is negligible at our masses
                     }
 
@@ -235,19 +240,35 @@ public:
         radius = std::max ( 1L, radius );
         temp = std::max ( 0, temp );
 
+        // now name the star. wait, why did i put this here? whatever
+        std::string name = "";
+
+        for ( int i = 0; i < 4; ++i )
+            name += static_cast<char> ( kt::getRandom ( 'A', 'Z' ) );
+
+        name += '-' ;
+        name += std::to_string ( std::abs ( static_cast<int> ( posx / KM_IN_LY ) ) );
+        name += std::to_string ( std::abs ( static_cast<int> ( posy / KM_IN_LY ) ) );
+        name += std::to_string ( std::abs ( static_cast<int> ( posz / KM_IN_LY ) ) );
+
+        // name system for star
+        sys_name = name;
+
         // logging
         std::string diagText = std::format (
-                                   "Generated a star. Mass (tons): {}\n Type: {}\n Radius (km): {}\n Temperature (K): {}\nAge (yr): {}\n\n",
-                                   mass,
-                                   static_cast<int> ( type ),
-                                   radius,
+                                   "Generated a star with identifier {}\n Mass (MSun): {:.2f}\n Type: {}\n Radius (RSun): {:.2f}\n Temperature (K): {}\n Age (yr): {:.2f}\n\n",
+                                   name,
+                                   mass / MSUN,
+                                   CBTToString ( type ),
+                                   radius / 696340.0,
                                    temp,
                                    age
                                );
         std::cout << diagText;
         return CelestialBody (
-                   "Star",
+                   name,
                    type,
+                   remnant_type,
                    mass,
                    radius,
                    temp,
@@ -324,48 +345,73 @@ public:
 
         metallicity = std::clamp ( metallicity, 0.03, 3.0 );
 
+        // actually create the object
+        CelestialBody star = evolveStar ( mass * MSUN, age, metallicity );
+
+        // postprocessing
+        star.color = tempToRGB ( star.temp );
+
+        // this stuff is expensive for some reason.
+        // set dot color to star color
+        if ( star.type == CBT_STAR )
+            sysDotColor = star.color;
+
+        if ( star.type == CBT_STARREMNANT && star.radius > 2 ) // wd or neutron star
+            sysDotColor = { star.color };
+
+        if ( star.type == CBT_STARREMNANT && star.radius == 1 ) // black hole
+            sysDotColor = { 50, 50, 50 };
+
+        // set dot size based on star radius
+        // 696340 = Sun radius,
+// change this value  vvvvvv
+        sysDotSize = std::max ( 0.005f, 0.07f * std::log10 ( 1.0f + static_cast<float> ( star.radius ) / 696340.0f ) / std::log10 ( 2.0f ) ); // max so star remnants are not microscopic
+
         bodies.emplace_back ( // add
-            evolveStar ( mass * MSUN, age, metallicity )
+            star
         );
     }
-
-    void setTempToBB()
-    {
-        for ( CelestialBody& body : bodies )
-            {
-                body.color = tempToRGB ( body.temp );
-            }
-    }
-
-    void setStarProperties()
-    {
-
-        auto star = std::find_if (
-                        bodies.begin(),
-                        bodies.end(),
-                        [] ( const CelestialBody & body )
+    /*
+        void setTempToBB()
         {
-            return body.type == CBT_STAR || body.type == CBT_STARREMNANT;
+            for ( CelestialBody& body : bodies )
+                {
+                    body.color = tempToRGB ( body.temp );
+                }
         }
-                    );
+    */
+    /*
+        void setStarProperties()
+        {
 
-        if ( star != bodies.end() )
+            auto star = std::find_if (
+                            bodies.begin(),
+                            bodies.end(),
+                            [] ( const CelestialBody & body )
             {
-                // set dot color to star color
-                if ( star->type == CBT_STAR )
-                    sysDotColor = star->color;
-
-                // ADD COLORING FOR BH AND NS LATER
-
-                // set dot size based on star radius
-                // 696340 = Sun radius, which should result in 0.02f
-                sysDotSize = std::max (
-                                 ( 0.02f * std::log10 (
-                                       1.0f + static_cast<float> ( star->radius ) / 696340.0f
-                                   ) / std::log10 ( 2.0f ) ),
-                                 0.002f ); // clamp value so remnants are not microscopic
+                return body.type == CBT_STAR || body.type == CBT_STARREMNANT;
             }
-    }
+                        );
+
+            if ( star != bodies.end() )
+                {
+                    // set dot color to star color
+                    if ( star->type == CBT_STAR )
+                        sysDotColor = star->color;
+
+                    if ( star->type == CBT_STARREMNANT && star->radius > 2 ) // wd or neutron star
+                        sysDotColor = { star->color };
+
+                    if ( star->type == CBT_STARREMNANT && star->radius == 1 ) // black hole
+                        sysDotColor = { 20, 20, 20 };
+
+                    // set dot size based on star radius
+                    // 696340 = Sun radius, which should result in 0.03f
+                    sysDotSize = ( 0.03f
+                                   * std::log10 ( 1.0f + static_cast<float> ( star->radius ) / 696340.0f ) / std::log10 ( 2.0f ) );
+                }
+        }
+        */
 };
 
 class Galaxy
@@ -447,9 +493,9 @@ public:
     }
 
     // creation
-    void createStarSystem ( double x, double y, double z )
+    StarSystem& createStarSystem ( double x, double y, double z )
     {
-        starSystems.emplace_back ( x, y, z );
+        return starSystems.emplace_back ( x, y, z );
     }
 
     void generateStarsElliptical()
@@ -481,6 +527,106 @@ public:
                     }
             }
     }
+
+    void generateStarsSpiral ( int armCount )
+    {
+        // pilfered logarithmic spiral code
+        // todo add bars
+
+        // spiral parameters
+        const double pitchAngle = 15.0 * PI / 180.0; // angle between a spiral arm and an imaginary circle centred on the galaxy
+        const double pitchTangent = std::tan ( pitchAngle ); // need for log spiral
+
+        const double armPeriod = // angle between consecutive arms
+            armCount > 0 ? ( 2.0 * PI / armCount ) : 0.0;
+
+        const double armOffset = // random rotation of the galaxy
+            armCount > 0 ? kt::getRandom ( 0.0, armPeriod ) : 0.0;
+
+        const double planarSize = std::min ( m_width, m_depth );
+        const double armWidth = planarSize * 0.03;
+
+        const double referenceRadius = planarSize * 0.25; // rr of log spiral
+
+        constexpr double armContrast = 0.85; // 0 = no arms, 1 = strictly defined arms
+
+        while ( starSystems.size() < EXPECTED_STAR_COUNT )
+            {
+                // same as in elliptic one really
+                double stdd = 7.0;
+
+                double sigmaX = m_width / stdd;
+                double sigmaY = m_height / stdd;
+                double sigmaZ = m_depth / stdd;
+
+                double x = kt::getRandom (
+                               -stdd / 2 * sigmaX,
+                               stdd / 2 * sigmaX
+                           );
+
+                double y = kt::getRandom (
+                               -stdd / 2 * sigmaY,
+                               stdd / 2 * sigmaY
+                           );
+
+                double z = kt::getRandom (
+                               -stdd / 2 * sigmaZ,
+                               stdd / 2 * sigmaZ
+                           );
+
+                double gaussianDensity = std::exp (
+                                             -0.5 * (
+                                                 ( x * x ) / ( sigmaX * sigmaX ) +
+                                                 ( y * y ) / ( sigmaY * sigmaY ) +
+                                                 ( z * z ) / ( sigmaZ * sigmaZ )
+                                             )
+                                         );
+
+                double radius = std::hypot ( x, z ); // coord to polar coord
+                double theta = std::atan2 ( z, x );
+
+                // need to start at 1 or it bugs out
+                double armFactor = 1.0;
+
+                if ( armCount > 0 && radius > 1e-9 ) // sanity check
+                    {
+
+                        double spiralPhase = // wheres it on the spiral
+                            theta -
+                            std::log ( radius / referenceRadius ) / pitchTangent;
+
+                        // angular distance to the nearest arm
+                        double phaseDifference = std::remainder (
+                                                     spiralPhase - armOffset,
+                                                     armPeriod
+                                                 );
+
+                        // perpendicular distance from the spiral arm
+                        double distanceToArm =
+                            radius *
+                            std::abs ( std::sin ( pitchAngle ) ) *
+                            phaseDifference;
+
+                        // t
+                        double normalizedDistance = distanceToArm / armWidth;
+
+                        double armDensity = std::exp (
+                                                -0.5 * normalizedDistance * normalizedDistance
+                                            );
+                        armFactor =
+                            ( 1.0 - armContrast ) +
+                            armContrast * armDensity;
+                    }
+
+                double density = gaussianDensity * armFactor;
+
+                if ( kt::getRandom ( 0.0, 1.0 ) < density )
+                    {
+                        createStarSystem ( x, y, z );
+                    }
+            }
+    }
+
     void generateStars()  // this sounds stupid but case switch has some annoying restrictions on variable declarations
     {
         if ( gal_type == GT_ELLIPTICAL )
@@ -488,6 +634,12 @@ public:
 
         if ( gal_type == GT_DISK )
             generateStarsElliptical();
+
+        if ( gal_type == GT_SPIRAL2 )
+            generateStarsSpiral ( 2 );
+
+        if ( gal_type == GT_SPIRAL4 )
+            generateStarsSpiral ( 4 );
 
         // init
         std::cout << "Evolving stars...\n";
@@ -500,21 +652,21 @@ public:
 
             }
 
-        std::cout << "Determining blackbody colors...\n";
+        /*      std::cout << "Determining blackbody colors...\n";
 
-        for ( StarSystem& system : starSystems ) //
-            {
-                system.setTempToBB();
-            }
+              for ( StarSystem& system : starSystems ) //
+                  {
+                      system.setTempToBB();
+                  }
+        *//*
+std::cout << "Setting star visual sizes and colors...\n";
 
-        std::cout << "Setting star visual sizes and colors...\n";
-
-        for ( StarSystem& system : starSystems ) //
-            {
-                system.setStarProperties(); // takes far longer than it ought to. FIX!!!!!!!
-            }
+for ( StarSystem& system : starSystems ) //
+{
+system.setStarProperties(); // takes far longer than it ought to. FIX!!!!!!!
+}
+*/
     }
-
 
     // sanity checks sc_
     int starsThatAreTooClose = 0;
@@ -537,6 +689,25 @@ public:
                             }
                     }
             }
+    }
+
+    void placeCentralBlackHole()
+    {
+
+        StarSystem& cbh = createStarSystem ( 0, 0, 0 );
+
+        cbh.bodies.emplace_back ( // using Sag A* rn
+            "Central Black Hole",
+            CBT_STARREMNANT,
+            RMTT_BH,
+            8.2e40,
+            12700000,
+            1,
+            10e9
+        );
+
+        cbh.sysDotColor = { 70, 50, 70 }; // special dark ourple
+        cbh.sysDotSize = 0.4f; // bigger than i'd normally have it have heh
     }
 };
 

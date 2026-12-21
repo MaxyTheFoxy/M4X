@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1797783903 source:/home/kittytac/Projects/M4X/main.cpp
+1797870224 source:/home/kittytac/Projects/M4X/main.cpp
 	<iostream>
 	<cmath>
 	<chrono>
@@ -17,8 +17,9 @@
 
 1795872667 source:/home/kittytac/Projects/M4X/Game.cpp
 
-1797783629 /home/kittytac/Projects/M4X/Game.h
+1797872289 /home/kittytac/Projects/M4X/Game.h
 	"Utilities.h"
+	"CivAndSpecies.h"
 	"libktsys.h"
 	<iostream>
 	<chrono>
@@ -28,18 +29,22 @@
 
 1795872667 source:/home/deck/projects/M4X/Game.cpp
 
-1797614844 source:/home/deck/projects/M4X/Renderer.cpp
+1797783975 source:/home/deck/projects/M4X/Renderer.cpp
 	"Renderer.h"
 	"raylib.h"
 	"raymath.h"
 	"rlgl.h"
 	<iostream>
+	<string>
+	<algorithm>
+	<vector>
 
-1797609434 /home/deck/projects/M4X/Renderer.h
+1797664751 /home/deck/projects/M4X/Renderer.h
 	"raylib.h"
 	"Game.h"
+	<raymath.h>
 
-1797783247 source:/home/kittytac/Projects/M4X/Renderer.cpp
+1797870306 source:/home/kittytac/Projects/M4X/Renderer.cpp
 	"Renderer.h"
 	"raylib.h"
 	"raymath.h"
@@ -54,7 +59,7 @@
 	"Game.h"
 	<raymath.h>
 
-1797779941 /home/kittytac/Projects/M4X/Utilities.h
+1797869183 /home/kittytac/Projects/M4X/Utilities.h
 	<array>
 	<chrono>
 	<unordered_map>
@@ -64,7 +69,7 @@
 	<cstdint>
 	<cmath>
 
-1797618172 source:/home/deck/projects/M4X/main.cpp
+1797783903 source:/home/deck/projects/M4X/main.cpp
 	<iostream>
 	<cmath>
 	<chrono>
@@ -80,16 +85,39 @@
 	"raymath.h"
 	"rlgl.h"
 
-1797618486 /home/deck/projects/M4X/Game.h
+1797784550 /home/deck/projects/M4X/Game.h
 	"Utilities.h"
+	"CivAndSpecies.h"
 	"libktsys.h"
 	<iostream>
 	<chrono>
+	<algorithm>
+	<cmath>
+	<string>
 
-1797618234 /home/deck/projects/M4X/Utilities.h
+1797779941 /home/deck/projects/M4X/Utilities.h
 	<array>
 	<chrono>
 	<unordered_map>
 	<variant>
+	<raylib.h>
+	<string>
+	<cstdint>
+	<cmath>
+
+1797784952 /home/deck/projects/M4X/CivAndSpecies.h
+	<utility>
+
+1797785192 /home/kittytac/Projects/M4X/CivAndSpecies.h
+	<utility>
+
+1797866744 source:/home/kittytac/Projects/M4X/Naming.cpp
+	<iostream>
+	<string>
+	"Naming.h"
+	"libktsys.h"
+
+1797866750 /home/kittytac/Projects/M4X/Naming.h
+	"Game.h"
 	<string>
 

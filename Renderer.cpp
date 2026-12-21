@@ -21,25 +21,38 @@ void Renderer::Initialize()
     fixedsysFont = LoadFont ( "resources/FSEX302.ttf" ); // fixedsys excelsior
     SetTargetFPS ( 90 );
 
-    // set up star billboard
-    const int scale = 4;
 
-    Image starCircleImg = GenImageColor (
-                              64 * scale,
-                              64 * scale,
-    {255, 255, 255, 0}
-                          );
+    //BILLBOARD SETUP
+    const int scale = 4;
+    const int size = 64 * scale;
+    Image starCircleImg = GenImageColor ( size, size, BLANK );
+    ImageDrawCircle (
+        &starCircleImg,
+        32 * scale,
+        32 * scale,
+        30 * scale, // r
+        WHITE
+    );
 
     ImageDrawCircle (
         &starCircleImg,
         32 * scale,
         32 * scale,
-        30 * scale,
+        25 * scale, // r
+        BLANK
+    );
+
+    ImageDrawCircle (
+        &starCircleImg,
+        32 * scale,
+        32 * scale,
+        20 * scale,
         WHITE
     );
-    starCircleTexture = LoadTextureFromImage ( starCircleImg ); // send to gpu
 
-    // camera stuff
+    starCircleTexture = LoadTextureFromImage ( starCircleImg );
+
+    //CAM INIT
     camera = {{0}}; // double braces make clangd not yell at me
     camera.position = {galaxy.m_width * RENDER_SCALE * 0.1, galaxy.m_height * RENDER_SCALE * 0.1, galaxy.m_depth * RENDER_SCALE * 0.1};
     camera.target = {0.0f, 0.0f, 0.0f};
@@ -91,38 +104,6 @@ void Renderer::Draw()
     );
     // DrawGrid ( 10.0, ( galaxy.m_width * RENDER_SCALE * 0.1 ) ); // central plane
 
-    // render helper circle (hc)
-    const float hcDistance = 10.0f;
-    const float hcPixelRadius = 32.0f;
-
-    // calculate world-space radius
-    float radius = hcDistance * tanf ( camera.fovy * DEG2RAD * 0.5f ) * ( hcPixelRadius * 2.0f / GetScreenHeight() );
-
-
-
-    Vector3 circlePosition = Vector3Add ( // slap it in front
-                                 camera.position,
-                                 Vector3Scale ( cameraForward, hcDistance )
-                             );
-
-    for ( int i = 1; i <= 16; i++ ) // concentric
-        {
-            DrawCircle3D (
-                circlePosition,
-                radius * i,
-                ( Vector3 )
-            {
-                1.0f, 0.0f, 0.0f
-            },
-            90.0f,
-            {
-                32, 32, 200, static_cast<unsigned char> ( 255 - i * 10 ) // dimmen
-            }
-            );
-        }
-
-// todo add sticks
-
     ////////////////////////
     //STAR RENDERING//
     ////////////////////////
@@ -151,6 +132,36 @@ void Renderer::Draw()
 
     std::vector<Billboard> billboards;
     billboards.reserve ( galaxy.starSystems.size() ); // prealloc memory
+
+    // render helper circle (hc)
+    const float hcDistance = 10.0f;
+    const float hcPixelRadius = 32.0f;
+
+    // calculate world-space radius
+    float radius = hcDistance * tanf ( camera.fovy * DEG2RAD * 0.5f ) * ( hcPixelRadius * 2.0f / GetScreenHeight() );
+
+
+
+    Vector3 circlePosition = Vector3Add ( // slap it in front
+                                 camera.position,
+                                 Vector3Scale ( cameraForward, hcDistance )
+                             );
+
+    for ( int i = 1; i <= 8; i++ ) // concentric
+        {
+            DrawCircle3D (
+                circlePosition,
+                radius * i * 1.5,
+                ( Vector3 )
+            {
+                1.0f, 0.0f, 0.0f
+            },
+            90.0f,
+            {
+                32, 32, 200, static_cast<unsigned char> ( 255 - i * 20 ) // dimmen
+            }
+            );
+        }
 
     // MAIN RENDERING LOOP
     for ( const StarSystem& system : galaxy.starSystems )
@@ -210,7 +221,7 @@ void Renderer::Draw()
                                  starPosition
                              );
 
-            float falloff = 7.0f;
+            float falloff = 128.0f; // 16
 
             float opacity = 1.0f / (
                                 1.0f + ( distance * distance ) /
@@ -219,13 +230,20 @@ void Renderer::Draw()
 
             opacity = Clamp ( opacity, 0.08f, 1.0f );
 
+            // make stars not shrink smaller than ~1.2 pixels
+            float minSize = (
+                                2.4f * distance * tanf ( camera.fovy * DEG2RAD * 0.5f )
+                            ) / GetScreenHeight();
+
+            float size = fmaxf ( system.sysDotSize, minSize );
+
             DrawBillboardPro (
                 camera,
                 starCircleTexture,
                 source,
                 starPosition,
                 cameraUp,
-            {system.sysDotSize, system.sysDotSize},
+            {size, size},
             {0.0f, 0.0f},
             0.0f,
             Fade ( toRaylibColor ( system.sysDotColor ), opacity )
