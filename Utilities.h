@@ -27,13 +27,16 @@ constexpr double SUN_MU = 1.32712440018e11 * 3600.0 * 3600.0; // gravitational p
 constexpr double MSUN = 1.989e27; // mass of sun in tons
 constexpr double AU = 149597870.7; // astronomical unit in km
 
+constexpr double MIN_STAR_DISTANCE = 1.0 * KM_IN_LY; // ly
+constexpr double MIN_STAR_DISTANCE_SQ = MIN_STAR_DISTANCE * MIN_STAR_DISTANCE;
+
 // colorstuff (srgb)
 struct RGB
 {
     uint8_t r, g, b;
 };
 
-inline Color toRaylibColor(const RGB& rgb) // use like DrawRectangle(67, 420, 1337, 69, ToRaylibColor(color));
+inline Color toRaylibColor ( const RGB& rgb ) // use like DrawRectangle(67, 420, 1337, 69, ToRaylibColor(color));
 {
     return Color{ rgb.r, rgb.g, rgb.b, 255 };
 }
@@ -251,7 +254,6 @@ inline const char* CBTToString ( CelestialBodyType type )
             return "Unknown";
         }
 }
-
 
 ////////////////////////// here go all the resource stuff. should be its own .h
 enum ResourceCat

@@ -36,6 +36,8 @@
 		<Unit filename="CivAndSpecies.h" />
 		<Unit filename="Game.cpp" />
 		<Unit filename="Game.h" />
+		<Unit filename="Naming.cpp" />
+		<Unit filename="Naming.h" />
 		<Unit filename="Renderer.cpp" />
 		<Unit filename="Renderer.h" />
 		<Unit filename="Utilities.h" />

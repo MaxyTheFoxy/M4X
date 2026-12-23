@@ -30,6 +30,7 @@
     - 191226: added onscreen diagnostics. added culling. began work on galaxy shapes
     - 201226: 2-pass star rendering. colored stars. stellar evolution modeled now
     - 211226: further improved rendering (scale bigger, stars no longer shrink smaller than 1 pixel), stars are no longer solid circles, added central black hole, some other small improvements. spiral galaxies!!!
+    - 231226: implemented pruning of too-close stars
 
 ----------------------------------------------------
 
@@ -123,11 +124,13 @@ int main()
     std::cout << banner << currentVersion << '\n';
 
     // init
-    Galaxy testgal{setupGalaxy ( GS_HUGE, GT_SPIRAL2, 42069 ) };
+    Galaxy testgal{setupGalaxy ( GS_MEDIUM, GT_SPIRAL2, 42069 ) };
 
     testgal.printGalaxyStats();
     testgal.generateStars();
-    testgal.sc_findStarsTooClose ( KM_IN_LY * 1 );
+    testgal.sc_removeStarsTooClose();
+    //testgal.sc_findStarsTooClose ();
+    testgal.removedStars = testgal.sc_getRemovedStarNum();
     testgal.placeCentralBlackHole();
     Renderer renderer ( testgal );
 

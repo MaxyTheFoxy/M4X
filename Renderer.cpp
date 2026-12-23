@@ -260,7 +260,8 @@ void Renderer::Draw()
                                "Total stars: {}\n" // cnt
                                "Visible stars: {}\n" // cll
                                "Culled stars: {}\n" // ^
-                               "Stars that are too close together: {}\n" // scl
+                             //  "Stars that are too close together: {}\n" // scl
+                               "Too-close stars that were removed: {}\n" // ^
                                "Position (ly): {:.2f}, {:.2f}, {:.2f}", // pos
 
                                // cnt
@@ -271,7 +272,9 @@ void Renderer::Draw()
                                culledStars,
 
                                // scl
-                               galaxy.starsThatAreTooClose,
+                              // galaxy.starsThatAreTooClose,
+                               galaxy.removedStars,
+
 
                                // pos
                                camera.position.x / RENDER_SCALE / KM_IN_LY,

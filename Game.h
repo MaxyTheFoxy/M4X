@@ -521,7 +521,7 @@ public:
                                      )
                                  );
 
-                if ( kt::getRandom ( 0.0, 1.0 ) < density )
+                if ( kt::getRandom ( 0.0, 1.0 ) < density && std::abs(x) > 1.0 && std::abs(y) > 1.0 && std::abs(z) > 1.0) // avoid placing too close to the center to leave room for the bh
                     {
                         createStarSystem ( x, y, z );
                     }
@@ -534,7 +534,7 @@ public:
         // todo add bars
 
         // spiral parameters
-        const double pitchAngle = 15.0 * PI / 180.0; // angle between a spiral arm and an imaginary circle centred on the galaxy
+        const double pitchAngle = 30.0 * PI / 180.0; // angle between a spiral arm and an imaginary circle centred on the galaxy
         const double pitchTangent = std::tan ( pitchAngle ); // need for log spiral
 
         const double armPeriod = // angle between consecutive arms
@@ -663,19 +663,26 @@ std::cout << "Setting star visual sizes and colors...\n";
 
 for ( StarSystem& system : starSystems ) //
 {
+MaxTheFox,
+—
+12:22 AM
+btw I realized
+
 system.setStarProperties(); // takes far longer than it ought to. FIX!!!!!!!
+
+This does not take as long actually
+I moved the code to the star gen code and it has the same delay
+A likely culprit is the renderer init
 }
 */
     }
 
     // sanity checks sc_
-    int starsThatAreTooClose = 0;
-    void sc_findStarsTooClose ( // returns indices of problematic systems,
-        double minDistance )
+    void sc_removeStarsTooClose()
     {
-        const double minDistance2 = minDistance * minDistance;
+        std::vector<bool> remove ( starSystems.size(), false ); // stars to be axed
 
-        for ( size_t i = 0; i < starSystems.size(); ++i ) // not efficient but it is going to be only run once so
+        for ( size_t i = 0; i < starSystems.size(); ++i )
             {
                 for ( size_t j = i + 1; j < starSystems.size(); ++j )
                     {
@@ -683,17 +690,48 @@ system.setStarProperties(); // takes far longer than it ought to. FIX!!!!!!!
                         double dy = starSystems[i].posy - starSystems[j].posy;
                         double dz = starSystems[i].posz - starSystems[j].posz;
 
-                        if ( dx * dx + dy * dy + dz * dz < minDistance2 )
+                        if ( dx * dx + dy * dy + dz * dz < MIN_STAR_DISTANCE_SQ )
+                            {
+                                remove[j] = true;
+                            }
+                    }
+            }
+
+        size_t i = 0;
+        std::erase_if ( starSystems, [&] ( const auto& )
+        {
+            return remove[i++];
+        } );
+    }
+
+   /* int starsThatAreTooClose = 0;
+    void sc_findStarsTooClose ( )
+    {
+
+        for ( size_t i = 0; i < starSystems.size(); ++i )
+            {
+                for ( size_t j = i + 1; j < starSystems.size(); ++j )
+                    {
+                        double dx = starSystems[i].posx - starSystems[j].posx;
+                        double dy = starSystems[i].posy - starSystems[j].posy;
+                        double dz = starSystems[i].posz - starSystems[j].posz;
+
+                        if ( dx * dx + dy * dy + dz * dz < MIN_STAR_DISTANCE_SQ )
                             {
                                 starsThatAreTooClose++;
                             }
                     }
             }
+    }*/
+
+    int removedStars = 0;
+    int sc_getRemovedStarNum(){
+        return EXPECTED_STAR_COUNT - starSystems.size();
     }
 
     void placeCentralBlackHole()
     {
-
+       // return;
         StarSystem& cbh = createStarSystem ( 0, 0, 0 );
 
         cbh.bodies.emplace_back ( // using Sag A* rn
